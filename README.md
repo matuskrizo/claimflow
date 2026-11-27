@@ -55,7 +55,7 @@ make evals-claude                 # evals against Claude
 make api                          # API on :8000
 make web                          # UI on :5173
 # or everything in Docker:
-make up                           # UI on :8080
+make up                           # UI on :8081
 ```
 
 Without an API key the app runs with `CLAIMFLOW_LLM_PROVIDER=heuristic` - a rule-based baseline

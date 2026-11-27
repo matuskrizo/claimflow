@@ -30,5 +30,5 @@ mcp:              ## run the MCP server (stdio)
 web:              ## run the React dev server on :5173
 	cd frontend && npm run dev
 
-up:               ## everything in Docker on :8080
+up:               ## everything in Docker on :8081
 	docker compose up --build

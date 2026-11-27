@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # API
     max_upload_mb: int = 10
     api_key: SecretStr | None = None  # if set, clients must send X-API-Key
-    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8080"]
+    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8081"]
 
     # Business rules used by deterministic routing
     fast_track_limit_eur: float = 2000.0
