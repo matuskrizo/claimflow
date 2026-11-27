@@ -1,6 +1,8 @@
 import type { Route } from "../api";
 
-const TONE: Record<Route, "ok" | "info" | "warn" | "danger"> = {
+export type Tone = "ok" | "info" | "warn" | "danger";
+
+export const ROUTE_TONE: Record<Route, Tone> = {
   fast_track: "ok",
   motor_claims: "info",
   property_claims: "info",
@@ -12,6 +14,8 @@ const TONE: Record<Route, "ok" | "info" | "warn" | "danger"> = {
   special_investigation: "danger",
 };
 
-export function RouteBadge({ route, label }: { route: Route; label: string }) {
-  return <span className={`badge badge-${TONE[route]}`}>{label}</span>;
+export const routeTone = (route: Route | null | undefined): Tone => (route ? ROUTE_TONE[route] ?? "info" : "info");
+
+export function RouteBadge({ route, label, size }: { route: Route; label: string; size?: "lg" }) {
+  return <span className={`badge badge-${routeTone(route)}${size === "lg" ? " badge-lg" : ""}`}>{label}</span>;
 }
