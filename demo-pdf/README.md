@@ -14,7 +14,7 @@ Všetky osoby, firmy a čísla sú vymyslené.
 |---|---|---|---|---|
 | 01 | Európsky záznam o nehode | motor | `fast_track` | dvaja vodiči, dve zmluvy a dve EČV, treba vybrať vozidlo A |
 | 02 | E-mail + servisná kalkulácia | motor | `motor_claims` | veľa súm a DPH, správna je celková suma s DPH, dátum nehody ≠ dátum kalkulácie |
-| 03 | Správa z aplikácie, bez diakritiky | motor | `manual_review` | relatívny dátum „včera“ sa nemá domýšľať; **zalomený telefón uniká (GDPR)** |
+| 03 | Správa z aplikácie, bez diakritiky | motor | `manual_review` | relatívny dátum „včera“ sa nemá domýšľať; telefón zalomený na dva riadky (opravený únik) |
 | 04 | E-mail v angličtine | property | `property_claims` | iný jazyk, zhrnutie musí byť po slovensky |
 | 05 | Žiadosť z cestovného poistenia | travel | `travel_claims` | suma v USD, číslo karty, choroba nie je úraz |
 | 06 | Lekárska správa + žiadosť | health | `health_claims` | dátum úrazu vs. dátum ošetrenia, pacient vs. lekárka, žiadna suma |
@@ -32,7 +32,7 @@ Všetky osoby, firmy a čísla sú vymyslené.
 
 | Prípad | Problém | Kde |
 |---|---|---|
-| 03 | Telefón zalomený na dva riadky neprejde pseudonymizáciou a únik nezachytia ani evaly | `pii.py`, `run_evals.py` |
+| 03 | ~~Telefón zalomený na dva riadky neprešiel pseudonymizáciou~~, **opravené** (`test_redacts_values_wrapped_across_lines`) | `pii.py`, `run_evals.py` |
 | 04, 15 | Kontrola citácií nepozná anglický ani ISO formát dátumu | `verification.py` |
 | 08 | Kontrola citácií nepozná sumu slovom | `verification.py` |
 | 05 | Smerovanie neprepočítava menu | `routing.py` |

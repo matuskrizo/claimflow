@@ -284,11 +284,10 @@ def demo_03() -> tuple[list, dict]:
         lob="motor", urgency="normal", route="manual_review", pii=pii,
         tests="Text bez diakritiky a relatívny dátum 'včera'. Dátum udalosti nie je v texte "
               "uvedený, model ho nemá dopočítať z dátumu odoslania.",
-        known_gap="1) GDPR: telefón sa v PDF zalomí na dva riadky ('0905 123' / '456'). Regex "
-                  "v pii.py povoľuje medzi skupinami číslic iba medzeru, nie nový riadok, takže "
-                  "telefón odíde do modelu. Kontrola únikov v evaloch hľadá presný reťazec a "
-                  "únik tiež nezachytí. 2) Model môže dátum dopočítať (15.11.2026). Hodnota by "
-                  "bola fakticky správna, ale porušila by pravidlo 'nič nedomýšľaj'.",
+        known_gap="Model môže dátum dopočítať (15.11.2026). Hodnota by bola fakticky správna, "
+                  "ale porušila by pravidlo 'nič nedomýšľaj'. Rozhodnutie pre workshop. "
+                  "(Telefón zalomený na dva riadky kedysi unikal do modelu, opravené v pii.py "
+                  "a pokryté testom.)",
     )  # fmt: skip
 
 

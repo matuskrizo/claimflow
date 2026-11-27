@@ -1,4 +1,4 @@
-# Eval report - heuristic - 2026-11-27T20:18:50+00:00
+# Eval report - heuristic - 2026-11-27T21:32:30+00:00
 
 Cases: 30 | Prompts: `extract.v1#e15561b2`, `classify.v1#cb815e78`, `summarize.v1#6c8ba82b`
 

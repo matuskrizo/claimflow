@@ -55,7 +55,6 @@ export default function App() {
           <MetricsPanel />
         ) : (
           <>
-            <Hero onProcessed={setSelectedId} onShowMetrics={() => setView("metrics")} />
             <section className="workspace" aria-label="Udalosti">
               <ClaimToolbar filter={filter} onFilter={setFilter} search={search} onSearch={setSearch} />
               <div className="layout">
@@ -69,78 +68,6 @@ export default function App() {
         )}
       </main>
     </div>
-  );
-}
-
-function Hero({ onProcessed, onShowMetrics }: { onProcessed: (id: string) => void; onShowMetrics: () => void }) {
-  const claims = useQuery({ queryKey: ["claims"], queryFn: api.listClaims });
-  const metrics = useQuery({ queryKey: ["metrics"], queryFn: api.metrics });
-  const total = claims.data?.length ?? 0;
-  const waiting = claims.data?.filter((c) => c.needs_review && !c.reviewed).length ?? 0;
-  const auto = metrics.data?.human_review_rate == null ? null : 1 - metrics.data.human_review_rate;
-
-  return (
-    <section className="hero" aria-labelledby="hero-title">
-      <span className="hero-numeral" aria-hidden="true">
-        {total}
-      </span>
-      <div className="hero-copy">
-        <span className="hero-chip">
-          <span className="chip-icons" aria-hidden="true">
-            <span><Icon name="file" size={13} /></span>
-            <span><Icon name="quote" size={13} /></span>
-            <span><Icon name="route" size={13} /></span>
-          </span>
-          AI agent pre likvidáciu škôd
-        </span>
-        <h2 id="hero-title">
-          Hlásenia škôd.
-          <span>Overené a nasmerované.</span>
-        </h2>
-        <p className="hero-lead">
-          ClaimFlow prečíta PDF hlásenie, každý údaj doloží citáciou z dokumentu a navrhne, kam udalosť poslať.
-          Posledné slovo má likvidátor.
-        </p>
-        <div className="hero-actions">
-          <label htmlFor="claim-file" className="pill pill-light">
-            Nahrať hlásenie <Icon name="arrow" size={16} />
-          </label>
-          <button className="pill pill-ghost" onClick={onShowMetrics}>
-            Zobraziť metriky
-          </button>
-        </div>
-        <dl className="hero-stats">
-          <div>
-            <dt>Spracované</dt>
-            <dd>{total}</dd>
-          </div>
-          <div>
-            <dt>Čaká na kontrolu</dt>
-            <dd>{waiting}</dd>
-          </div>
-          <div>
-            <dt>Automaticky</dt>
-            <dd>{auto == null ? "–" : `${Math.round(auto * 100)} %`}</dd>
-          </div>
-          <div>
-            <dt>Cena / udalosť</dt>
-            <dd>{metrics.data?.avg_cost_per_claim_usd == null ? "–" : usd(metrics.data.avg_cost_per_claim_usd)}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="hero-visual">
-        <span className="float-chip float-chip-top">
-          <span className="float-icon"><Icon name="quote" size={15} /></span>
-          <span><strong>Každý údaj</strong> s citáciou</span>
-        </span>
-        <UploadPanel onProcessed={onProcessed} />
-        <span className="float-chip float-chip-bottom">
-          <span className="float-icon float-icon-muted"><Icon name="shield" size={15} /></span>
-          <span><strong>Osobné údaje</strong> skryté pred modelom</span>
-        </span>
-      </div>
-    </section>
   );
 }
 

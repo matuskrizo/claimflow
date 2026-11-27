@@ -20,7 +20,7 @@ system, and every LLM call is measured for latency, tokens and cost.
 | MCP - the pipeline exposed as tools for any agent client | `backend/claimflow/mcp_server.py` |
 | GDPR / PII - pseudonymisation before the LLM, leak checks in evals | `backend/claimflow/pii.py` |
 | LLM vs. code - LLM reads, rules decide (routing is plain, tested Python) | `backend/claimflow/routing.py` |
-| Python microservice, API integration, TDD | `backend/claimflow/api.py`, `backend/tests/` (33 tests) |
+| Python microservice, API integration, TDD | `backend/claimflow/api.py`, `backend/tests/` (36 tests) |
 | Cloud - Docker, Azure Container Apps (Bicep), GitHub Actions | `infra/azure/`, `.github/workflows/` |
 | Frontend for end users - React + TypeScript + TanStack Query, accessible | `frontend/` |
 
@@ -82,5 +82,7 @@ free text. Full report: `backend/evals/reports/`.
 - [docs/ANALYZA.md](docs/ANALYZA.md) - analysis of the target role and how this project maps to it
 - [docs/SPRIEVODCA.md](docs/SPRIEVODCA.md) - detailed guide: every design decision explained
 - [docs/POHOVOR.md](docs/POHOVOR.md) - interview preparation: questions and answers
+- [docs/BEZPECNOST.md](docs/BEZPECNOST.md) - security audit: findings, severity and fixes
+- [demo-pdf/README.md](demo-pdf/README.md) - 15 extra test documents that probe known weak spots
 
 All people and data in the dataset are fictional.

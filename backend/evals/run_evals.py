@@ -86,6 +86,16 @@ def same(field: str, truth, pred) -> bool:
     return t == p
 
 
+def leaked_pii(pii: dict[str, str], sent: str) -> list[str]:
+    """Names of personal values that appear in text sent to the LLM, ignoring whitespace.
+
+    PDF extraction can split a value across lines ("0905 123" / "456"), so an exact substring
+    check would miss real leaks.
+    """
+    flat = "".join(sent.split())
+    return [name for name, value in pii.items() if "".join(value.split()) in flat]
+
+
 def percentile(values: list[float], pct: float) -> float:
     if not values:
         return 0.0
@@ -137,7 +147,7 @@ def evaluate(provider: str, limit: int | None = None) -> dict:
                 "fraud_pred": bool(cls and cls.fraud_signals),
                 "route_truth": truth["expected_route"],
                 "route_pred": result.routing.route.value if result.routing else None,
-                "pii_leaks": [k for k, v in truth["pii"].items() if v in sent],
+                "pii_leaks": leaked_pii(truth["pii"], sent),
                 "latency_ms": result.total_latency_ms,
                 "cost_usd": result.total_cost_usd,
                 "errors": result.errors,
