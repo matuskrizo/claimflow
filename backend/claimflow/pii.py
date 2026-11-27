@@ -16,14 +16,18 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
+# Optional separator between digit groups. PDF text extraction wraps long lines, so a number can be
+# split by a newline ("0905 123" / "456"); allowing one line break keeps such values detectable.
+_SEP = r"[ \t]*\n?[ \t]*"
+
 # Order matters: more specific patterns first so e.g. an IBAN is not eaten by the phone rule.
 _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}(?:[ ]?[A-Z0-9]{1,4})?\b")),
-    ("CARD", re.compile(r"\b(?:\d{4}[ -]?){3}\d{4}\b")),
+    ("IBAN", re.compile(rf"\b[A-Z]{{2}}\d{{2}}(?:{_SEP}[A-Z0-9]{{4}}){{3,7}}(?:{_SEP}[A-Z0-9]{{1,4}})?\b")),
+    ("CARD", re.compile(rf"\b(?:\d{{4}}(?:-|{_SEP})){{3}}\d{{4}}\b")),
     ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")),
     # Slovak/Czech birth number: YYMMDD/XXX(X); month may be +50 for women
-    ("RODNE_CISLO", re.compile(r"\b\d{2}[0-1,5-6]\d[0-3]\d ?/ ?\d{3,4}\b")),
-    ("PHONE", re.compile(r"(?<!\w)(?:\+421|00421|0)[ ]?\d{3}[ ]?\d{3}[ ]?\d{3}(?!\d)")),
+    ("RODNE_CISLO", re.compile(rf"\b\d{{2}}[0-1,5-6]\d[0-3]\d{_SEP}/{_SEP}\d{{3,4}}\b")),
+    ("PHONE", re.compile(rf"(?<!\w)(?:\+421|00421|0){_SEP}\d{{3}}{_SEP}\d{{3}}{_SEP}\d{{3}}(?!\d)")),
 ]
 
 

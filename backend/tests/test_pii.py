@@ -34,3 +34,22 @@ def test_keeps_task_relevant_data():
 
 def test_womens_birth_number_month_plus_50():
     assert redact("RČ 905512/4321").counts == {"RODNE_CISLO": 1}
+
+
+def test_redacts_values_wrapped_across_lines():
+    # PDF text extraction breaks long lines; a number split by a newline is still personal data.
+    text = (
+        "dakujem Michal Danko 0905 123\n456\n"
+        "IBAN SK31 1200 0000\n1987 4263 7541, karta 4532 1188\n2290 7731, RČ 850312 /\n1234"
+    )
+    result = redact(text)
+
+    assert result.counts == {"IBAN": 1, "CARD": 1, "RODNE_CISLO": 1, "PHONE": 1}
+    assert find_pii(result.text) == []
+
+
+def test_line_wrap_does_not_merge_phone_with_next_line_number():
+    # A real phone at the end of a line must not swallow digits that start the next line.
+    result = redact("tel. 0905 123 456\n2026 bolo pokojne")
+
+    assert result.text == "tel. [PHONE_1]\n2026 bolo pokojne"
