@@ -1,0 +1,11 @@
+# Keep the build context small and free of host artefacts and secrets.
+.venv
+data
+evals
+tests
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.egg-info
+.env
+.env.*

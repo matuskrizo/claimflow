@@ -14,6 +14,10 @@ on:
       - "backend/evals/**"
   workflow_dispatch:
 
+# Least privilege for GITHUB_TOKEN: jobs only need to read the repository.
+permissions:
+  contents: read
+
 jobs:
   evals:
     runs-on: ubuntu-latest

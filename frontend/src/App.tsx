@@ -55,6 +55,7 @@ export default function App() {
           <MetricsPanel />
         ) : (
           <>
+            <Overview onProcessed={setSelectedId} onFilter={setFilter} />
             <section className="workspace" aria-label="Udalosti">
               <ClaimToolbar filter={filter} onFilter={setFilter} search={search} onSearch={setSearch} />
               <div className="layout">
@@ -71,17 +72,61 @@ export default function App() {
   );
 }
 
+function Overview({ onProcessed, onFilter }: { onProcessed: (id: string) => void; onFilter: (f: Filter) => void }) {
+  const claims = useQuery({ queryKey: ["claims"], queryFn: api.listClaims });
+  const metrics = useQuery({ queryKey: ["metrics"], queryFn: api.metrics });
+  const total = claims.data?.length ?? 0;
+  const waiting = claims.data?.filter((c) => c.needs_review && !c.reviewed).length ?? 0;
+  const fraud = claims.data?.filter((c) => c.route === "special_investigation" && !c.reviewed).length ?? 0;
+  const auto = metrics.data?.human_review_rate == null ? null : 1 - metrics.data.human_review_rate;
+  const today = new Date().toLocaleDateString("sk-SK", { weekday: "long", day: "numeric", month: "long" });
+
+  return (
+    <section className="overview" aria-labelledby="overview-title">
+      <div className="overview-title">
+        <p className="overview-date">{today}</p>
+        <h2 id="overview-title">Pracovný rad</h2>
+        <p className="overview-sub">
+          {waiting === 0 ? "Všetko skontrolované." : `${waiting} ${waiting === 1 ? "udalosť čaká" : waiting < 5 ? "udalosti čakajú" : "udalostí čaká"} na vašu kontrolu.`}
+        </p>
+      </div>
+
+      <div className="kpis" role="group" aria-label="Prehľad">
+        <button className="kpi kpi-action" onClick={() => onFilter("review")}>
+          <span className="kpi-label">Na kontrolu</span>
+          <span className="kpi-value">{waiting}</span>
+          <span className="kpi-link">Zobraziť <Icon name="arrow" size={13} /></span>
+        </button>
+        <button className={`kpi kpi-action${fraud > 0 ? " kpi-danger" : ""}`} onClick={() => onFilter("fraud")}>
+          <span className="kpi-label">Podozrenie z podvodu</span>
+          <span className="kpi-value">{fraud}</span>
+          <span className="kpi-link">Zobraziť <Icon name="arrow" size={13} /></span>
+        </button>
+        <div className="kpi">
+          <span className="kpi-label">Spracované</span>
+          <span className="kpi-value">{total}</span>
+          <span className="kpi-note">{auto == null ? "–" : `${Math.round(auto * 100)} % bez zásahu`}</span>
+        </div>
+        <div className="kpi">
+          <span className="kpi-label">Cena / udalosť</span>
+          <span className="kpi-value">{metrics.data?.avg_cost_per_claim_usd == null ? "–" : usd(metrics.data.avg_cost_per_claim_usd)}</span>
+          <span className="kpi-note">priemer volaní modelu</span>
+        </div>
+      </div>
+
+      <UploadPanel onProcessed={onProcessed} />
+    </section>
+  );
+}
+
 function EmptyDetail() {
   return (
     <div className="empty-detail">
       <span className="empty-icon" aria-hidden="true">
         <Icon name="inbox" size={26} />
       </span>
-      <h2>
-        Vyberte udalosť
-        <span>a skontrolujte návrh smerovania.</span>
-      </h2>
-      <p>Uvidíte rozhodnutie, dôvody, extrahované údaje s citáciami a formulár na potvrdenie.</p>
+      <h2>Vyberte udalosť zo zoznamu</h2>
+      <p>Zobrazí sa návrh smerovania, dôvody, extrahované údaje s citáciami a formulár na potvrdenie.</p>
     </div>
   );
 }

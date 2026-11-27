@@ -19,40 +19,30 @@ export function MetricsPanel() {
 
   return (
     <div className="metrics">
-      <section className="hero hero-metrics" aria-labelledby="metrics-title">
-        <span className="hero-numeral" aria-hidden="true">
-          {data.claims_total}
-        </span>
-        <div className="hero-copy">
-          <span className="hero-chip">
-            <span className="chip-icons" aria-hidden="true">
-              <span><Icon name="chart" size={13} /></span>
-            </span>
-            Obnovuje sa každých 15 sekúnd
-          </span>
-          <h2 id="metrics-title">
-            Prevádzka.
-            <span>Rýchlosť, cena a kvalita.</span>
-          </h2>
+      <section className="overview overview-metrics" aria-labelledby="metrics-title">
+        <div className="overview-title">
+          <p className="overview-date">Obnovuje sa každých 15 sekúnd</p>
+          <h2 id="metrics-title">Prevádzka</h2>
+          <p className="overview-sub">Celková cena modelu: {usd(data.total_cost_usd)}</p>
         </div>
-        <dl className="hero-stats hero-stats-wide">
-          <div>
-            <dt>Spracované udalosti</dt>
-            <dd>{data.claims_total}</dd>
+        <div className="kpis" role="group" aria-label="Prehľad prevádzky">
+          <div className="kpi">
+            <span className="kpi-label">Spracované udalosti</span>
+            <span className="kpi-value">{data.claims_total}</span>
           </div>
-          <div>
-            <dt>Podiel na kontrolu človekom</dt>
-            <dd>{pct(data.human_review_rate)}</dd>
+          <div className="kpi">
+            <span className="kpi-label">Na kontrolu človekom</span>
+            <span className="kpi-value">{pct(data.human_review_rate)}</span>
           </div>
-          <div>
-            <dt>Priemerná cena / udalosť</dt>
-            <dd>{data.avg_cost_per_claim_usd == null ? "–" : usd(data.avg_cost_per_claim_usd)}</dd>
+          <div className="kpi">
+            <span className="kpi-label">Priemerná cena / udalosť</span>
+            <span className="kpi-value">{data.avg_cost_per_claim_usd == null ? "–" : usd(data.avg_cost_per_claim_usd)}</span>
           </div>
-          <div className={data.failed_claims > 0 ? "alert" : undefined}>
-            <dt>Neúspešné spracovania</dt>
-            <dd>{data.failed_claims}</dd>
+          <div className={`kpi${data.failed_claims > 0 ? " kpi-danger" : ""}`}>
+            <span className="kpi-label">Neúspešné spracovania</span>
+            <span className="kpi-value">{data.failed_claims}</span>
           </div>
-        </dl>
+        </div>
       </section>
 
       <div className="split">
@@ -126,7 +116,7 @@ export function MetricsPanel() {
               </tbody>
             </table>
           </div>
-          <p className="muted small">Latencia p50 / p95 v sekundách. Celková cena: {usd(data.total_cost_usd)}</p>
+          <p className="muted small">Latencia p50 / p95 v sekundách.</p>
         </section>
       </div>
     </div>

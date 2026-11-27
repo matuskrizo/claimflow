@@ -50,33 +50,23 @@ export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void
         handleFiles(e.dataTransfer.files);
       }}
     >
-      <div className="upload-head">
-        <span className="icon-tile">
-          <Icon name="upload" size={18} />
-        </span>
-        <div>
-          <span className="upload-kicker">Nové hlásenie</span>
-          <h2>Pretiahnite PDF sem</h2>
-        </div>
+      <span className="icon-tile" aria-hidden="true">
+        <Icon name="upload" size={18} />
+      </span>
+      <div className="upload-text">
+        <h2>Nové hlásenie</h2>
+        {upload.isPending ? (
+          <ol className="upload-steps" aria-hidden="true">
+            {STEPS.map((s, i) => (
+              <li key={s} className={i === step ? "active" : i < step ? "done" : undefined}>
+                {s}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <span>Pretiahnite PDF sem alebo vyberte súbor</span>
+        )}
       </div>
-
-      <div className="upload-drop" aria-hidden="true">
-        <Icon name="file" size={28} />
-        <span>{upload.isPending ? "Spracúvam dokument…" : "alebo vyberte súbor z počítača"}</span>
-      </div>
-
-      <div className="upload-steps-label">Postup spracovania</div>
-      <ol className="segmented upload-steps">
-        {STEPS.map((s, i) => (
-          <li
-            key={s}
-            className={upload.isPending && i === step ? "active" : upload.isPending && i < step ? "done" : undefined}
-          >
-            {s}
-          </li>
-        ))}
-      </ol>
-
       <input
         id="claim-file"
         className="visually-hidden"
@@ -89,13 +79,13 @@ export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void
           if (inputRef.current) inputRef.current.value = "";
         }}
       />
-      <label htmlFor="claim-file" className="pill pill-blue pill-block">
-        {upload.isPending ? "Spracúvam…" : "Vybrať súbor"} <Icon name="arrow" size={16} />
+      <label htmlFor="claim-file" className="pill pill-blue">
+        {upload.isPending ? "Spracúvam…" : "Vybrať súbor"}
       </label>
 
       {/* aria-live announces progress and errors to screen-reader users */}
       <p className="status" aria-live="polite">
-        {upload.isPending && `Spracúvam dokument: ${STEPS[step].toLowerCase()}…`}
+        {upload.isPending && <span className="visually-hidden">Spracúvam dokument: {STEPS[step].toLowerCase()}…</span>}
         {upload.isError && <span className="error">Chyba: {upload.error.message}</span>}
       </p>
     </div>

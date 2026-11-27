@@ -142,10 +142,10 @@ class ClaimResult(BaseModel):
 class ClaimReview(BaseModel):
     """A human decision on a processed claim. Corrections become new golden-dataset cases."""
 
-    reviewer: str
+    reviewer: str = Field(min_length=1, max_length=100)
     approved_route: Route
-    corrections: dict[str, str | float | bool | None] = Field(default_factory=dict)
-    comment: str | None = None
+    corrections: dict[str, str | float | bool | None] = Field(default_factory=dict, max_length=20)
+    comment: str | None = Field(None, max_length=2000)
 
 
 ClaimResult.model_rebuild()

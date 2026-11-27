@@ -13,7 +13,7 @@ from __future__ import annotations
 import secrets
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -84,8 +84,8 @@ def create_app(
         return result
 
     @app.get("/api/claims", dependencies=[Depends(require_api_key)])
-    def list_claims(request: Request, limit: int = 100) -> list[dict]:
-        return store_of(request).list(limit=min(limit, 500))
+    def list_claims(request: Request, limit: int = Query(100, ge=1, le=500)) -> list[dict]:
+        return store_of(request).list(limit=limit)
 
     @app.get(
         "/api/claims/{claim_id}",

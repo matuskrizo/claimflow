@@ -62,3 +62,25 @@ def test_api_key_required_when_configured(tmp_path, pipeline, store, form_pdf):
     with TestClient(create_app(s, pipeline, store)) as c:
         assert upload(c, form_pdf).status_code == 401
         assert upload(c, form_pdf, headers={"X-API-Key": "secret"}).status_code == 200
+
+
+@pytest.mark.parametrize("limit", [-1, 0, 501])
+def test_list_rejects_limit_out_of_range(client, limit):
+    # SQLite treats LIMIT -1 as "no limit", so an unchecked value would dump every claim.
+    assert client.get(f"/api/claims?limit={limit}").status_code == 422
+
+
+def test_review_rejects_oversized_fields(client, form_pdf):
+    claim_id = upload(client, form_pdf).json()["id"]
+    url = f"/api/claims/{claim_id}/review"
+
+    too_long_name = {"reviewer": "x" * 101, "approved_route": "motor_claims"}
+    too_many_fixes = {
+        "reviewer": "adjuster.1",
+        "approved_route": "motor_claims",
+        "corrections": {f"field_{i}": "x" for i in range(21)},
+    }
+    too_long_comment = {"reviewer": "a", "approved_route": "motor_claims", "comment": "x" * 2001}
+
+    for body in (too_long_name, too_many_fixes, too_long_comment):
+        assert client.post(url, json=body).status_code == 422
