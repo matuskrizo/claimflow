@@ -12,11 +12,11 @@ test:             ## lint + unit tests (backend and frontend)
 	cd backend && .venv/bin/ruff check . && .venv/bin/pytest -q
 	cd frontend && npm run typecheck && npm test
 
-evals:            ## offline evals with the heuristic baseline
-	cd backend && .venv/bin/python -m evals.run_evals --provider heuristic
+evals:            ## offline evals (heuristic); ARGS=--update-baseline to save baseline
+	cd backend && .venv/bin/python -m evals.run_evals --provider heuristic $(ARGS)
 
 evals-claude:     ## evals against Claude (needs ANTHROPIC_API_KEY)
-	cd backend && .venv/bin/python -m evals.run_evals --provider anthropic
+	cd backend && .venv/bin/python -m evals.run_evals --provider anthropic $(ARGS)
 
 dataset:          ## regenerate the golden dataset PDFs
 	cd backend && .venv/bin/python -m evals.generate_dataset
