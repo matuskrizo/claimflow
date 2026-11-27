@@ -1,0 +1,34 @@
+{
+  "id": "demo_09",
+  "template": "formular_rozpor",
+  "tags": [
+    "formular_rozpor",
+    "motor",
+    "conflict"
+  ],
+  "tests": "Rozpor: dátum 03.09. vo formulári vs. 5. septembra v popise, suma 1 200 vs. 1 900. Prípad s protichodnými údajmi nemá ísť automaticky do fast_track.",
+  "known_gap": "Pipeline nemá kontrolu rozporov. Každá hodnota má citát, takže prípad pravdepodobne prejde do fast_track. Námet na nové pravidlo (test-first).",
+  "extraction": {
+    "policy_number": "4031415926",
+    "claimant_name": "Lenka Kvasňáková",
+    "incident_date": "2026-09-03",
+    "incident_location": "Levice",
+    "estimated_amount": 1900.0,
+    "currency": "EUR",
+    "vehicle_registration": "LV207EK",
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": false
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "manual_review",
+  "pii": {
+    "rc": "835615/7917",
+    "phone": "+421 906 699 667",
+    "email": "kvasnakova@example.sk"
+  }
+}

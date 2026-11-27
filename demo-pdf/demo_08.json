@@ -1,0 +1,32 @@
+{
+  "id": "demo_08",
+  "template": "sprava_zodpovednost",
+  "tags": [
+    "sprava_zodpovednost",
+    "liability",
+    "amount_in_words"
+  ],
+  "tests": "Suma iba slovom ('dvetisíctristo eur'), model ju má previesť na 2300.",
+  "known_gap": "verification.py hľadá v citáte číslice. Pri sume slovom kontrola zlyhá a prípad skončí v manual_review.",
+  "extraction": {
+    "policy_number": "4022233344",
+    "claimant_name": "Filip Rybár",
+    "incident_date": "2026-10-12",
+    "incident_location": "Trenčín",
+    "estimated_amount": 2300.0,
+    "currency": "EUR",
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "liability",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "liability_claims",
+  "pii": {
+    "phone": "+421 920 968 827"
+  }
+}

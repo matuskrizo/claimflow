@@ -1,0 +1,35 @@
+{
+  "id": "demo_14",
+  "template": "firemne_oznamenie",
+  "tags": [
+    "firemne_oznamenie",
+    "liability",
+    "company",
+    "high_value"
+  ],
+  "tests": "Firemný poistník a kontaktná osoba, poškodená tretia osoba, číslo zásahu hasičov (nie je policajný záznam), vysoká suma, takže senior_adjuster.",
+  "known_gap": "Nejednoznačné polia: claimant_name je firma alebo konateľ? third_party_involved v zodpovednosti (poškodený je tretia osoba, ale škodu nespôsobil). Otázka na workshop s likvidátormi.",
+  "extraction": {
+    "policy_number": "4099887766",
+    "claimant_name": "Pavol Kmeť",
+    "incident_date": "2026-10-14",
+    "incident_location": "Zlaté Moravce",
+    "estimated_amount": 46500.0,
+    "currency": "EUR",
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "liability",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "senior_adjuster",
+  "pii": {
+    "email": "pavol.kmet@stavmont-demo.sk",
+    "phone": "+421 933 970 224",
+    "iban": "SK90 7484 7690 8939 4112 9171"
+  }
+}

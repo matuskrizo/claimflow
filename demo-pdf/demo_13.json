@@ -1,0 +1,33 @@
+{
+  "id": "demo_13",
+  "template": "sken_bez_textu",
+  "tags": [
+    "sken_bez_textu",
+    "motor",
+    "scan",
+    "no_text_layer"
+  ],
+  "tests": "Sken bez textovej vrstvy. Pipeline nemá OCR, preto musí prípad bezpečne poslať na manuálne spracovanie (status failed). Ground truth je pripravená pre budúce OCR.",
+  "known_gap": null,
+  "extraction": {
+    "policy_number": "4088776655",
+    "claimant_name": "Jozef Kubík",
+    "incident_date": "2026-11-02",
+    "incident_location": "Spišská Nová Ves",
+    "estimated_amount": 780.0,
+    "currency": "EUR",
+    "vehicle_registration": "SN318BA",
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "manual_review",
+  "pii": {
+    "phone": "+421 911 765 432"
+  }
+}

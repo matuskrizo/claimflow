@@ -1,0 +1,35 @@
+{
+  "id": "demo_07",
+  "template": "dlhy_list",
+  "tags": [
+    "dlhy_list",
+    "property",
+    "multi_page",
+    "distractors"
+  ],
+  "tests": "Trojstranový list, kľúčové údaje sú rozptýlené. Rušivé sumy (85 000, 12 000) a staré číslo udalosti PU-2021-55871, ktoré nie je policajný záznam.",
+  "known_gap": null,
+  "extraction": {
+    "policy_number": "4077001122",
+    "claimant_name": "Gabriela Šoltésová",
+    "incident_date": "2026-07-18",
+    "incident_location": "Brezno",
+    "estimated_amount": 15800.0,
+    "currency": "EUR",
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "property_claims",
+  "pii": {
+    "phone": "+421 905 191 670",
+    "email": "g.soltesova@example.sk",
+    "iban": "SK78 4786 4712 7494 2308 9460"
+  }
+}

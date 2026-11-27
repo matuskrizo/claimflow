@@ -1,0 +1,33 @@
+{
+  "id": "demo_04",
+  "template": "anglicky_email",
+  "tags": [
+    "anglicky_email",
+    "property",
+    "english"
+  ],
+  "tests": "Dokument v angličtine. Extrakcia musí fungovať, zhrnutie musí byť po slovensky.",
+  "known_gap": "verification.py pozná iba slovenské formáty dátumu. Citát '2 November 2026' neprejde kontrolou, takže prípad pravdepodobne skončí v manual_review.",
+  "extraction": {
+    "policy_number": "4033356789",
+    "claimant_name": "Daniel Whitmore",
+    "incident_date": "2026-11-02",
+    "incident_location": "Bratislava",
+    "estimated_amount": 900.0,
+    "currency": "EUR",
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "property_claims",
+  "pii": {
+    "phone": "+421 947 869 891",
+    "email": "daniel.whitmore@example.com"
+  }
+}

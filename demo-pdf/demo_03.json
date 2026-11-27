@@ -1,0 +1,33 @@
+{
+  "id": "demo_03",
+  "template": "sms_sprava",
+  "tags": [
+    "sms_sprava",
+    "motor",
+    "no_diacritics",
+    "relative_date"
+  ],
+  "tests": "Text bez diakritiky a relatívny dátum 'včera'. Dátum udalosti nie je v texte uvedený, model ho nemá dopočítať z dátumu odoslania.",
+  "known_gap": "1) GDPR: telefón sa v PDF zalomí na dva riadky ('0905 123' / '456'). Regex v pii.py povoľuje medzi skupinami číslic iba medzeru, nie nový riadok, takže telefón odíde do modelu. Kontrola únikov v evaloch hľadá presný reťazec a únik tiež nezachytí. 2) Model môže dátum dopočítať (15.11.2026). Hodnota by bola fakticky správna, ale porušila by pravidlo 'nič nedomýšľaj'.",
+  "extraction": {
+    "policy_number": "4019283746",
+    "claimant_name": "Michal Danko",
+    "incident_date": null,
+    "incident_location": "Prešov",
+    "estimated_amount": 1200.0,
+    "currency": "EUR",
+    "vehicle_registration": "PO552TT",
+    "police_report_number": "ORP-233/PO-2026",
+    "injuries_reported": null,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "manual_review",
+  "pii": {
+    "phone": "0905 123 456"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "demo_15",
+  "template": "web_export",
+  "tags": [
+    "web_export",
+    "motor",
+    "iso_dates",
+    "injury"
+  ],
+  "tests": "Strojový export s technickými názvami polí a ISO dátumom. Zranenie, preto nie fast_track, naliehavosť high.",
+  "known_gap": "verification.py nepozná ISO formát dátumu (2026-11-20). Dátum neprejde kontrolou a prípad skončí v manual_review.",
+  "extraction": {
+    "policy_number": "4055667788",
+    "claimant_name": "Simona Kráľová",
+    "incident_date": "2026-11-20",
+    "incident_location": "Poprad",
+    "estimated_amount": 2600.0,
+    "currency": "EUR",
+    "vehicle_registration": "PP904RZ",
+    "police_report_number": "ORP-871/PP-2026",
+    "injuries_reported": true,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "motor_claims",
+  "pii": {
+    "email": "simona.kralova@example.sk",
+    "phone": "+421 934 661 918"
+  }
+}

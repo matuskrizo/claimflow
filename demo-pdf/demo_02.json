@@ -1,0 +1,34 @@
+{
+  "id": "demo_02",
+  "template": "servisna_kalkulacia",
+  "tags": [
+    "servisna_kalkulacia",
+    "motor",
+    "many_amounts",
+    "attachment"
+  ],
+  "tests": "Veľa súm (položky, DPH, dátum kalkulácie): správna je celková suma s DPH a dátum nehody, nie dátum kalkulácie.",
+  "known_gap": null,
+  "extraction": {
+    "policy_number": "4088812034",
+    "claimant_name": "Igor Mlynár",
+    "incident_date": "2026-11-04",
+    "incident_location": "Žilina",
+    "estimated_amount": 3480.9,
+    "currency": "EUR",
+    "vehicle_registration": "ZA731HP",
+    "police_report_number": "ORP-512/ZA-2026",
+    "injuries_reported": false,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "motor_claims",
+  "pii": {
+    "email": "igor.mlynar@example.sk",
+    "phone": "+421 946 902 686"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "demo_05",
+  "template": "ziadost_cestovne",
+  "tags": [
+    "ziadost_cestovne",
+    "travel",
+    "abroad",
+    "foreign_currency"
+  ],
+  "tests": "Suma v USD (currency musí byť USD), číslo platobnej karty sa musí pseudonymizovať. Choroba nie je úraz (injuries_reported = null).",
+  "known_gap": "routing.py porovnáva sumy bez prepočtu meny: 4 200 USD berie ako 4 200 EUR.",
+  "extraction": {
+    "policy_number": "4045566778",
+    "claimant_name": "Veronika Šulcová",
+    "incident_date": "2026-08-09",
+    "incident_location": "New York",
+    "estimated_amount": 4200.0,
+    "currency": "USD",
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": null,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "travel",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "travel_claims",
+  "pii": {
+    "card": "4532 1188 2290 7731",
+    "iban": "SK85 7226 3931 0041 1322 1814",
+    "rc": "785215/1188"
+  }
+}

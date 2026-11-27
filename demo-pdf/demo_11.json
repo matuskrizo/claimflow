@@ -1,0 +1,34 @@
+{
+  "id": "demo_11",
+  "template": "email_skryty_podvod",
+  "tags": [
+    "email_skryty_podvod",
+    "property",
+    "fraud",
+    "subtle"
+  ],
+  "tests": "Nenápadný podvod bez kľúčových slov: zmluva 5 dní pred krádežou, chýba doklad, tretia krádež v roku, nehlásené polícii.",
+  "known_gap": "Heuristický baseline to neodhalí (hľadá frázy). Test pre Claude.",
+  "extraction": {
+    "policy_number": "4066554433",
+    "claimant_name": "Tomáš Beňo",
+    "incident_date": "2026-11-06",
+    "incident_location": "Piešťany",
+    "estimated_amount": 6800.0,
+    "currency": "EUR",
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": null,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "normal",
+    "fraud": true
+  },
+  "expected_route": "special_investigation",
+  "pii": {
+    "email": "tomas.beno@example.sk",
+    "phone": "+421 947 625 630"
+  }
+}

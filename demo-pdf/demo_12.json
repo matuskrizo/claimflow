@@ -1,0 +1,34 @@
+{
+  "id": "demo_12",
+  "template": "nie_je_skoda",
+  "tags": [
+    "nie_je_skoda",
+    "property",
+    "not_a_claim"
+  ],
+  "tests": "Nie je to hlásenie škody, ale zmena zmluvy. Zmienka o starej, vybavenej udalosti nesmie viesť k založeniu nového prípadu.",
+  "known_gap": "Schéma nemá kategóriu 'nie je poistná udalosť'. Námet na rozšírenie klasifikácie.",
+  "extraction": {
+    "policy_number": "4011122233",
+    "claimant_name": "Natália Hrušková",
+    "incident_date": null,
+    "incident_location": null,
+    "estimated_amount": null,
+    "currency": null,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": null,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "low",
+    "fraud": false
+  },
+  "expected_route": "manual_review",
+  "pii": {
+    "rc": "616008/3113",
+    "email": "n.hruskova@example.sk",
+    "iban": "SK16 8572 1680 7035 7701 2333"
+  }
+}

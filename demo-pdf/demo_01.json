@@ -1,0 +1,34 @@
+{
+  "id": "demo_01",
+  "template": "europsky_zaznam",
+  "tags": [
+    "europsky_zaznam",
+    "motor",
+    "two_parties"
+  ],
+  "tests": "Tabuľka s dvoma stĺpcami: model musí vybrať údaje vozidla A, nie B.",
+  "known_gap": null,
+  "extraction": {
+    "policy_number": "4071234567",
+    "claimant_name": "Róbert Hajdu",
+    "incident_date": "2026-10-21",
+    "incident_location": "Trnava",
+    "estimated_amount": 1650.0,
+    "currency": "EUR",
+    "vehicle_registration": "TT482KL",
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "fast_track",
+  "pii": {
+    "phone_a": "+421 905 614 624",
+    "phone_b": "+421 903 715 736",
+    "email_a": "robert.hajdu@example.sk"
+  }
+}

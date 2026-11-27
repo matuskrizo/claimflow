@@ -1,0 +1,35 @@
+{
+  "id": "demo_06",
+  "template": "lekarska_sprava",
+  "tags": [
+    "lekarska_sprava",
+    "health",
+    "two_dates",
+    "no_amount",
+    "injury"
+  ],
+  "tests": "Dátum úrazu (27.09.) vs. dátum ošetrenia (28.09.), meno pacienta vs. lekárky, žiadna suma - estimated_amount musí byť null, nie vymyslená.",
+  "known_gap": null,
+  "extraction": {
+    "policy_number": "4060708090",
+    "claimant_name": "Ondrej Balog",
+    "incident_date": "2026-09-27",
+    "incident_location": "Martin",
+    "estimated_amount": null,
+    "currency": null,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": true,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "health",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "health_claims",
+  "pii": {
+    "rc": "911111/4444",
+    "iban": "SK60 4120 5696 5843 6166 8414"
+  }
+}
