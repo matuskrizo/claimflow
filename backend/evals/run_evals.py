@@ -123,10 +123,13 @@ def evaluate(provider: str, limit: int | None = None) -> dict:
 
     cases = sorted(DATASET.glob("case_*.json"))[:limit]
     rows = []
-    for case_file in cases:
+    for i, case_file in enumerate(cases, start=1):
         truth = json.loads(case_file.read_text(encoding="utf-8"))
         outbound.clear()
+        print(f"[{i}/{len(cases)}] {case_file.stem} ...", end=" ", file=sys.stderr, flush=True)
         result = pipeline.process(case_file.with_suffix(".pdf").read_bytes(), case_file.name)
+        route = result.routing.route.value if result.routing else "-"
+        print(f"{route} ({result.total_latency_ms / 1000:.1f} s)", file=sys.stderr, flush=True)
         sent = "\n".join(outbound)
         pred = result.extraction.model_dump(mode="json") if result.extraction else {}
         cls = result.classification

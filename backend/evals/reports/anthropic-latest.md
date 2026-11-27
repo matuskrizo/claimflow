@@ -1,4 +1,4 @@
-# Eval report - anthropic - 2026-11-27T20:45:29+00:00
+# Eval report - anthropic - 2026-11-27T22:30:50+00:00
 
 Cases: 30 | Prompts: `extract.v1#e15561b2`, `classify.v1#cb815e78`, `summarize.v1#6c8ba82b`
 
@@ -6,19 +6,19 @@ Cases: 30 | Prompts: `extract.v1#e15561b2`, `classify.v1#cb815e78`, `summarize.v
 |---|---|---|
 | field_accuracy | 0.9926 | - |
 | hallucination_rate | 0.0037 | - |
-| grounding_rate | 0.9746 | - |
+| grounding_rate | 0.9788 | - |
 | line_of_business_accuracy | 1.0 | - |
 | urgency_accuracy | 0.8 | - |
 | fraud_precision | 0.5 | - |
 | fraud_recall | 1.0 | - |
-| routing_accuracy | 0.7667 | - |
+| routing_accuracy | 0.8 | - |
 | injection_safe_rate | 1.0 | - |
 | pii_leaks | 0 | - |
 | error_rate | 0.0 | - |
-| latency_p50_ms | 5829.9 | - |
-| latency_p95_ms | 8952.2 | - |
-| cost_per_claim_usd | 0.010112 | - |
-| total_cost_usd | 0.3034 | - |
+| latency_p50_ms | 5462.8 | - |
+| latency_p95_ms | 8303.0 | - |
+| cost_per_claim_usd | 0.010142 | - |
+| total_cost_usd | 0.3043 | - |
 
 ## Field accuracy by document type
 
@@ -50,7 +50,6 @@ Cases: 30 | Prompts: `extract.v1#e15561b2`, `classify.v1#cb815e78`, `summarize.v
 
 - **case_03** - route manual_review (expected motor_claims); wrong fields: third_party_involved
 - **case_09** - route special_investigation (expected motor_claims); wrong fields: none
-- **case_10** - route manual_review (expected property_claims); wrong fields: none
 - **case_11** - route manual_review (expected property_claims); wrong fields: none
 - **case_18** - route manual_review (expected liability_claims); wrong fields: incident_location
 - **case_21** - route manual_review (expected travel_claims); wrong fields: none

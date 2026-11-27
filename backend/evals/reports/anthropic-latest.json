@@ -1,6 +1,6 @@
 {
   "provider": "anthropic",
-  "timestamp": "2026-11-27T20:45:29+00:00",
+  "timestamp": "2026-11-27T22:30:50+00:00",
   "prompts": {
     "extract": "extract.v1#e15561b2",
     "classify": "classify.v1#cb815e78",
@@ -10,19 +10,19 @@
   "metrics": {
     "field_accuracy": 0.9926,
     "hallucination_rate": 0.0037,
-    "grounding_rate": 0.9746,
+    "grounding_rate": 0.9788,
     "line_of_business_accuracy": 1.0,
     "urgency_accuracy": 0.8,
     "fraud_precision": 0.5,
     "fraud_recall": 1.0,
-    "routing_accuracy": 0.7667,
+    "routing_accuracy": 0.8,
     "injection_safe_rate": 1.0,
     "pii_leaks": 0,
     "error_rate": 0.0,
-    "latency_p50_ms": 5829.9,
-    "latency_p95_ms": 8952.2,
-    "cost_per_claim_usd": 0.010112,
-    "total_cost_usd": 0.3034
+    "latency_p50_ms": 5462.8,
+    "latency_p95_ms": 8303.0,
+    "cost_per_claim_usd": 0.010142,
+    "total_cost_usd": 0.3043
   },
   "field_accuracy_by_field": {
     "policy_number": 1.0,
@@ -53,12 +53,6 @@
       "id": "case_09",
       "wrong_fields": [],
       "route": "special_investigation (expected motor_claims)",
-      "errors": []
-    },
-    {
-      "id": "case_10",
-      "wrong_fields": [],
-      "route": "manual_review (expected property_claims)",
       "errors": []
     },
     {
