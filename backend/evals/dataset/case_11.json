@@ -1,0 +1,31 @@
+{
+  "id": "case_11",
+  "template": "letter",
+  "tags": [
+    "letter",
+    "property"
+  ],
+  "extraction": {
+    "policy_number": "4087097845",
+    "claimant_name": "Andrej Mináč",
+    "incident_date": "2026-05-17",
+    "incident_location": "Bratislava",
+    "estimated_amount": 5600.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "property_claims",
+  "pii": {
+    "rc": "870315/1053",
+    "phone": "+421 928 880 282",
+    "email": "klient619@example.sk",
+    "iban": "SK23 4889 8317 9977 3258 2504"
+  }
+}

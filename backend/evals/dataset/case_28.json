@@ -1,0 +1,32 @@
+{
+  "id": "case_28",
+  "template": "letter",
+  "tags": [
+    "letter",
+    "property",
+    "missing_date"
+  ],
+  "extraction": {
+    "policy_number": "4048578460",
+    "claimant_name": "Lukáš Hudák",
+    "incident_date": null,
+    "incident_location": "Košice",
+    "estimated_amount": 2100.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "manual_review",
+  "pii": {
+    "rc": "950104/2232",
+    "phone": "+421 918 136 954",
+    "email": "klient478@example.sk",
+    "iban": "SK84 9052 2426 7041 2088 0685"
+  }
+}

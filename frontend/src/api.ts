@@ -1,0 +1,115 @@
+// Types mirror backend/claimflow/schemas.py. Keep them in sync (or generate from /openapi.json).
+
+export type Route =
+  | "fast_track"
+  | "motor_claims"
+  | "property_claims"
+  | "liability_claims"
+  | "travel_claims"
+  | "health_claims"
+  | "senior_adjuster"
+  | "special_investigation"
+  | "manual_review";
+
+export interface FieldCheck {
+  field: string;
+  value: string | null;
+  evidence: string | null;
+  verified: boolean;
+}
+
+export interface LLMCall {
+  step: string;
+  provider: string;
+  model: string;
+  prompt_version: string;
+  input_tokens: number;
+  output_tokens: number;
+  latency_ms: number;
+  cost_usd: number;
+  ok: boolean;
+  error: string | null;
+}
+
+export interface Claim {
+  id: string;
+  filename: string;
+  created_at: string;
+  status: "processed" | "failed" | "reviewed";
+  extraction: Record<string, unknown> | null;
+  field_checks: FieldCheck[];
+  classification: {
+    line_of_business: string;
+    urgency: "low" | "normal" | "high";
+    fraud_signals: string[];
+    rationale: string;
+    confidence: number;
+  } | null;
+  summary: { summary_sk: string; key_facts: string[] } | null;
+  routing: { route: Route; reasons: string[]; needs_human_review: boolean } | null;
+  pii_redactions: Record<string, number>;
+  llm_calls: LLMCall[];
+  total_cost_usd: number;
+  total_latency_ms: number;
+  errors: string[];
+  review: { reviewer: string; approved_route: Route; comment: string | null } | null;
+}
+
+export interface ClaimListItem {
+  id: string;
+  filename: string;
+  created_at: string;
+  status: string;
+  route: Route | null;
+  needs_review: boolean;
+  line_of_business: string | null;
+  urgency: string | null;
+  claimant_name: string | null;
+  estimated_amount: number | null;
+  reviewed: boolean;
+}
+
+export interface Metrics {
+  claims_total: number;
+  claims_by_route: Record<string, number>;
+  human_review_rate: number | null;
+  failed_claims: number;
+  total_cost_usd: number;
+  avg_cost_per_claim_usd: number | null;
+  steps: Record<
+    string,
+    {
+      calls: number;
+      error_rate: number;
+      latency_p50_ms: number | null;
+      latency_p95_ms: number | null;
+      avg_cost_usd: number;
+    }
+  >;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, init);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.detail ?? `HTTP ${res.status}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  listClaims: () => request<ClaimListItem[]>("/api/claims"),
+  getClaim: (id: string) => request<Claim>(`/api/claims/${id}`),
+  metrics: () => request<Metrics>("/api/metrics"),
+  uploadClaim: (file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<Claim>("/api/claims", { method: "POST", body });
+  },
+  reviewClaim: (id: string, review: { reviewer: string; approved_route: Route; comment?: string }) =>
+    request<Claim>(`/api/claims/${id}/review`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(review),
+    }),
+};

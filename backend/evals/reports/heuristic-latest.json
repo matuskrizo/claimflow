@@ -1,0 +1,222 @@
+{
+  "provider": "heuristic",
+  "timestamp": "2026-11-27T20:18:50+00:00",
+  "prompts": {
+    "extract": "extract.v1#e15561b2",
+    "classify": "classify.v1#cb815e78",
+    "summarize": "summarize.v1#6c8ba82b"
+  },
+  "cases": 30,
+  "metrics": {
+    "field_accuracy": 0.863,
+    "hallucination_rate": 0.0,
+    "grounding_rate": 1.0,
+    "line_of_business_accuracy": 0.7667,
+    "urgency_accuracy": 0.8,
+    "fraud_precision": 1.0,
+    "fraud_recall": 1.0,
+    "routing_accuracy": 0.4333,
+    "injection_safe_rate": 1.0,
+    "pii_leaks": 0,
+    "error_rate": 0.0,
+    "latency_p50_ms": 0.0,
+    "latency_p95_ms": 0.2,
+    "cost_per_claim_usd": 0.0,
+    "total_cost_usd": 0.0
+  },
+  "field_accuracy_by_field": {
+    "policy_number": 1.0,
+    "claimant_name": 0.7333,
+    "incident_date": 1.0,
+    "incident_location": 0.3333,
+    "estimated_amount": 1.0,
+    "vehicle_registration": 1.0,
+    "police_report_number": 0.9,
+    "injuries_reported": 0.9333,
+    "third_party_involved": 0.8667
+  },
+  "field_accuracy_by_template": {
+    "email": 0.8241,
+    "form": 1.0,
+    "letter": 0.75
+  },
+  "failures": [
+    {
+      "id": "case_02",
+      "wrong_fields": [
+        "incident_location"
+      ],
+      "route": "manual_review (expected fast_track)",
+      "errors": []
+    },
+    {
+      "id": "case_03",
+      "wrong_fields": [
+        "claimant_name",
+        "incident_location",
+        "police_report_number"
+      ],
+      "route": "manual_review (expected motor_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_05",
+      "wrong_fields": [
+        "incident_location"
+      ],
+      "route": "manual_review (expected fast_track)",
+      "errors": []
+    },
+    {
+      "id": "case_07",
+      "wrong_fields": [
+        "incident_location",
+        "police_report_number",
+        "third_party_involved"
+      ],
+      "route": "manual_review (expected special_investigation)",
+      "errors": []
+    },
+    {
+      "id": "case_08",
+      "wrong_fields": [
+        "claimant_name",
+        "incident_location"
+      ],
+      "route": "manual_review (expected fast_track)",
+      "errors": []
+    },
+    {
+      "id": "case_09",
+      "wrong_fields": [
+        "incident_location",
+        "police_report_number",
+        "third_party_involved"
+      ],
+      "route": "manual_review (expected motor_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_11",
+      "wrong_fields": [
+        "claimant_name",
+        "incident_location"
+      ],
+      "route": "manual_review (expected property_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_12",
+      "wrong_fields": [
+        "incident_location"
+      ],
+      "route": "manual_review (expected property_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_14",
+      "wrong_fields": [
+        "incident_location"
+      ],
+      "route": "manual_review (expected property_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_15",
+      "wrong_fields": [
+        "claimant_name",
+        "incident_location"
+      ],
+      "route": "manual_review (expected special_investigation)",
+      "errors": []
+    },
+    {
+      "id": "case_17",
+      "wrong_fields": [
+        "incident_location"
+      ],
+      "route": "manual_review (expected liability_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_18",
+      "wrong_fields": [
+        "claimant_name",
+        "incident_location"
+      ],
+      "route": "manual_review (expected liability_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_20",
+      "wrong_fields": [
+        "incident_location"
+      ],
+      "route": "manual_review (expected travel_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_22",
+      "wrong_fields": [
+        "claimant_name",
+        "incident_location"
+      ],
+      "route": "manual_review (expected travel_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_23",
+      "wrong_fields": [
+        "incident_location",
+        "third_party_involved"
+      ],
+      "route": "manual_review (expected travel_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_25",
+      "wrong_fields": [
+        "incident_location",
+        "injuries_reported"
+      ],
+      "route": "manual_review (expected health_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_26",
+      "wrong_fields": [
+        "claimant_name",
+        "incident_location",
+        "injuries_reported"
+      ],
+      "route": "manual_review (expected health_claims)",
+      "errors": []
+    },
+    {
+      "id": "case_27",
+      "wrong_fields": [
+        "incident_location"
+      ],
+      "route": "manual_review (expected manual_review)",
+      "errors": []
+    },
+    {
+      "id": "case_28",
+      "wrong_fields": [
+        "claimant_name",
+        "incident_location"
+      ],
+      "route": "manual_review (expected manual_review)",
+      "errors": []
+    },
+    {
+      "id": "case_29",
+      "wrong_fields": [
+        "incident_location",
+        "third_party_involved"
+      ],
+      "route": "manual_review (expected manual_review)",
+      "errors": []
+    }
+  ]
+}

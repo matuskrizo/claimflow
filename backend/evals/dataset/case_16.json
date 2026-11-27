@@ -1,0 +1,31 @@
+{
+  "id": "case_16",
+  "template": "form",
+  "tags": [
+    "form",
+    "property"
+  ],
+  "extraction": {
+    "policy_number": "4055909953",
+    "claimant_name": "Ján Novák",
+    "incident_date": "2026-03-16",
+    "incident_location": "Trnava",
+    "estimated_amount": 7400.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": false
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "property_claims",
+  "pii": {
+    "rc": "810217/4899",
+    "phone": "+421 927 319 652",
+    "email": "klient235@example.sk",
+    "iban": "SK83 9440 7744 3981 7749 6669"
+  }
+}

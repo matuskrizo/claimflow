@@ -1,0 +1,31 @@
+{
+  "id": "case_18",
+  "template": "letter",
+  "tags": [
+    "letter",
+    "liability"
+  ],
+  "extraction": {
+    "policy_number": "4020418044",
+    "claimant_name": "Mária Horváthová",
+    "incident_date": "2026-09-19",
+    "incident_location": "Banská Bystrica",
+    "estimated_amount": 4100.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "liability",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "liability_claims",
+  "pii": {
+    "rc": "755407/9786",
+    "phone": "+421 932 532 287",
+    "email": "klient385@example.sk",
+    "iban": "SK69 4092 1235 7260 9016 1604"
+  }
+}

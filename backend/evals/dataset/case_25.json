@@ -1,0 +1,32 @@
+{
+  "id": "case_25",
+  "template": "email",
+  "tags": [
+    "email",
+    "health",
+    "injury"
+  ],
+  "extraction": {
+    "policy_number": "4069812891",
+    "claimant_name": "Eva Kollárová",
+    "incident_date": "2026-05-23",
+    "incident_location": "Nitra",
+    "estimated_amount": 300.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": true,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "health",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "health_claims",
+  "pii": {
+    "rc": "705827/9900",
+    "phone": "+421 929 926 769",
+    "email": "klient641@example.sk",
+    "iban": "SK11 9086 4905 1697 2200 4333"
+  }
+}

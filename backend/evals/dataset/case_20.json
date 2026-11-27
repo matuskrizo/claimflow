@@ -1,0 +1,32 @@
+{
+  "id": "case_20",
+  "template": "email",
+  "tags": [
+    "email",
+    "travel",
+    "abroad"
+  ],
+  "extraction": {
+    "policy_number": "4057000147",
+    "claimant_name": "Martin Tóth",
+    "incident_date": "2026-10-16",
+    "incident_location": "Barcelona",
+    "estimated_amount": 1150.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "travel",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "travel_claims",
+  "pii": {
+    "rc": "600709/8454",
+    "phone": "+421 926 813 848",
+    "email": "klient902@example.sk",
+    "iban": "SK81 7973 2536 3111 4861 3566"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "case_23",
+  "template": "email",
+  "tags": [
+    "email",
+    "travel",
+    "abroad"
+  ],
+  "extraction": {
+    "policy_number": "4099141000",
+    "claimant_name": "Katarína Lukáčová",
+    "incident_date": "2026-02-02",
+    "incident_location": "Rím",
+    "estimated_amount": 900.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "travel",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "travel_claims",
+  "pii": {
+    "rc": "965911/5272",
+    "phone": "+421 915 344 371",
+    "email": "klient505@example.sk",
+    "iban": "SK26 4915 7491 5180 1188 0152"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "case_05",
+  "template": "email",
+  "tags": [
+    "email",
+    "motor",
+    "date_words"
+  ],
+  "extraction": {
+    "policy_number": "4039673100",
+    "claimant_name": "Martin Tóth",
+    "incident_date": "2026-01-18",
+    "incident_location": "Martin",
+    "estimated_amount": 1900.0,
+    "vehicle_registration": "BA396SE",
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "fast_track",
+  "pii": {
+    "rc": "621108/5741",
+    "phone": "+421 903 987 203",
+    "email": "klient489@example.sk",
+    "iban": "SK45 7428 5977 2664 6065 5820"
+  }
+}

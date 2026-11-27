@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      CLAIMFLOW_LLM_PROVIDER: ${CLAIMFLOW_LLM_PROVIDER:-heuristic}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - claimflow-data:/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_UPSTREAM: http://backend:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+
+volumes:
+  claimflow-data:

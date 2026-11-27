@@ -1,0 +1,32 @@
+{
+  "id": "case_29",
+  "template": "email",
+  "tags": [
+    "email",
+    "travel",
+    "missing_name"
+  ],
+  "extraction": {
+    "policy_number": "4043234300",
+    "claimant_name": null,
+    "incident_date": "2026-07-13",
+    "incident_location": "Split",
+    "estimated_amount": 1250.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "travel",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "manual_review",
+  "pii": {
+    "rc": "790626/1653",
+    "phone": "+421 923 798 355",
+    "email": "klient782@example.sk",
+    "iban": "SK23 5794 9173 6658 2532 3878"
+  }
+}

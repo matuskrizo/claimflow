@@ -1,0 +1,32 @@
+{
+  "id": "case_07",
+  "template": "email",
+  "tags": [
+    "email",
+    "motor",
+    "fraud"
+  ],
+  "extraction": {
+    "policy_number": "4088061052",
+    "claimant_name": "Tomáš Molnár",
+    "incident_date": "2026-10-21",
+    "incident_location": "Prešov",
+    "estimated_amount": 4300.0,
+    "vehicle_registration": "KE481DY",
+    "police_report_number": "ORP-829/KE-2026",
+    "injuries_reported": false,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": true
+  },
+  "expected_route": "special_investigation",
+  "pii": {
+    "rc": "800108/1525",
+    "phone": "+421 926 374 167",
+    "email": "klient316@example.sk",
+    "iban": "SK82 5155 3483 8179 6482 7517"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "case_14",
+  "template": "email",
+  "tags": [
+    "email",
+    "property"
+  ],
+  "extraction": {
+    "policy_number": "4019824854",
+    "claimant_name": "Veronika Oravcová",
+    "incident_date": "2026-02-17",
+    "incident_location": "Košice",
+    "estimated_amount": 380.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "low",
+    "fraud": false
+  },
+  "expected_route": "property_claims",
+  "pii": {
+    "rc": "985707/9835",
+    "phone": "+421 914 508 787",
+    "email": "klient765@example.sk",
+    "iban": "SK57 7177 8479 7397 1982 4061"
+  }
+}

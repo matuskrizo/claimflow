@@ -1,0 +1,31 @@
+{
+  "id": "case_08",
+  "template": "letter",
+  "tags": [
+    "letter",
+    "motor"
+  ],
+  "extraction": {
+    "policy_number": "4018427393",
+    "claimant_name": "Katarína Lukáčová",
+    "incident_date": "2026-10-02",
+    "incident_location": "Poprad",
+    "estimated_amount": 420.0,
+    "vehicle_registration": "KE608YS",
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "low",
+    "fraud": false
+  },
+  "expected_route": "fast_track",
+  "pii": {
+    "rc": "695505/5040",
+    "phone": "+421 948 369 864",
+    "email": "klient698@example.sk",
+    "iban": "SK64 9560 6543 5930 3593 2266"
+  }
+}

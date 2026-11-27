@@ -1,0 +1,32 @@
+{
+  "id": "case_06",
+  "template": "form",
+  "tags": [
+    "form",
+    "motor",
+    "high_value"
+  ],
+  "extraction": {
+    "policy_number": "4082569631",
+    "claimant_name": "Zuzana Baláková",
+    "incident_date": "2026-02-19",
+    "incident_location": "Trnava",
+    "estimated_amount": 24500.0,
+    "vehicle_registration": "PO673FD",
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": false
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "senior_adjuster",
+  "pii": {
+    "rc": "736109/2169",
+    "phone": "+421 942 646 846",
+    "email": "klient350@example.sk",
+    "iban": "SK30 7573 6216 4422 9125 3598"
+  }
+}

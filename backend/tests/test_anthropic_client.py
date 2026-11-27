@@ -1,0 +1,84 @@
+"""Tests the Claude adapter against a fake HTTP transport: no network, no API key, no cost.
+
+We check what we send (model, system prompt, JSON schema) and what we do with the answer
+(parsing into Pydantic, token usage -> cost, error handling).
+"""
+
+import json
+
+import anthropic
+import httpx2 as httpx  # the Anthropic SDK v2 uses httpx2
+import pytest
+
+from claimflow.llm.anthropic_client import AnthropicLLM
+from claimflow.llm.base import LLMError
+from claimflow.schemas import ClaimClassification
+
+ANSWER = {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud_signals": [],
+    "rationale": "Parking collision.",
+    "confidence": 0.93,
+}
+
+
+def fake_client(captured: list, *, stop_reason="end_turn", status=200, text=None):
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(json.loads(request.content))
+        if status != 200:
+            return httpx.Response(status, json={"type": "error", "error": {
+                "type": "api_error", "message": "boom"}})  # fmt: skip
+        return httpx.Response(
+            200,
+            json={
+                "id": "msg_1",
+                "type": "message",
+                "role": "assistant",
+                "model": "claude-haiku-5-5",
+                "content": [{"type": "text", "text": text or json.dumps(ANSWER)}],
+                "stop_reason": stop_reason,
+                "stop_sequence": None,
+                "usage": {"input_tokens": 1000, "output_tokens": 200},
+            },
+        )
+
+    return anthropic.Anthropic(
+        api_key="test",
+        max_retries=0,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+
+
+def test_structured_call_sends_schema_and_parses_answer():
+    captured: list = []
+    llm = AnthropicLLM(api_key="test", client=fake_client(captured))
+
+    resp = llm.structured(
+        system="SYSTEM", user="<document>x</document>", schema=ClaimClassification,
+        model="claude-haiku-5-5",
+    )  # fmt: skip
+
+    body = captured[0]
+    assert body["model"] == "claude-haiku-5-5"
+    assert body["system"] == "SYSTEM"
+    assert body["output_config"]["format"]["type"] == "json_schema"
+    assert "line_of_business" in json.dumps(body["output_config"]["format"]["schema"])
+
+    assert isinstance(resp.output, ClaimClassification)
+    assert resp.output.confidence == 0.93
+    assert (resp.input_tokens, resp.output_tokens) == (1000, 200)
+    # Haiku 5.5: $0.10 / MTok in, $0.50 / MTok out
+    assert resp.cost_usd == pytest.approx(1000 * 0.10 / 1e6 + 200 * 0.50 / 1e6)
+
+
+def test_truncated_output_raises():
+    llm = AnthropicLLM(api_key="t", client=fake_client([], stop_reason="max_tokens"))
+    with pytest.raises(LLMError, match="truncated"):
+        llm.structured(system="s", user="u", schema=ClaimClassification, model="claude-haiku-5-5")
+
+
+def test_api_error_becomes_llm_error():
+    llm = AnthropicLLM(api_key="t", client=fake_client([], status=500))
+    with pytest.raises(LLMError):
+        llm.structured(system="s", user="u", schema=ClaimClassification, model="claude-haiku-5-5")

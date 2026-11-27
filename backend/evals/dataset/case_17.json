@@ -1,0 +1,31 @@
+{
+  "id": "case_17",
+  "template": "email",
+  "tags": [
+    "email",
+    "liability"
+  ],
+  "extraction": {
+    "policy_number": "4066599395",
+    "claimant_name": "Peter Kováč",
+    "incident_date": "2026-01-22",
+    "incident_location": "Martin",
+    "estimated_amount": 290.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "liability",
+    "urgency": "low",
+    "fraud": false
+  },
+  "expected_route": "liability_claims",
+  "pii": {
+    "rc": "720204/8062",
+    "phone": "+421 926 520 578",
+    "email": "klient984@example.sk",
+    "iban": "SK16 1612 0993 6596 5559 1790"
+  }
+}

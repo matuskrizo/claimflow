@@ -1,0 +1,31 @@
+{
+  "id": "case_19",
+  "template": "form",
+  "tags": [
+    "form",
+    "liability"
+  ],
+  "extraction": {
+    "policy_number": "4052110478",
+    "claimant_name": "Lucia Vargová",
+    "incident_date": "2026-06-23",
+    "incident_location": "Poprad",
+    "estimated_amount": 650.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": false
+  },
+  "classification": {
+    "line_of_business": "liability",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "liability_claims",
+  "pii": {
+    "rc": "636118/1241",
+    "phone": "+421 903 270 516",
+    "email": "klient597@example.sk",
+    "iban": "SK71 3502 6570 0960 2697 6209"
+  }
+}

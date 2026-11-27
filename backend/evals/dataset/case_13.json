@@ -1,0 +1,32 @@
+{
+  "id": "case_13",
+  "template": "form",
+  "tags": [
+    "form",
+    "property",
+    "high_value"
+  ],
+  "extraction": {
+    "policy_number": "4070241505",
+    "claimant_name": "Lukáš Hudák",
+    "incident_date": "2026-05-20",
+    "incident_location": "Nitra",
+    "estimated_amount": 38000.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": false
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "senior_adjuster",
+  "pii": {
+    "rc": "960203/8962",
+    "phone": "+421 908 884 228",
+    "email": "klient231@example.sk",
+    "iban": "SK94 7787 9007 2705 4342 8645"
+  }
+}

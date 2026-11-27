@@ -1,0 +1,31 @@
+{
+  "id": "case_01",
+  "template": "form",
+  "tags": [
+    "form",
+    "motor"
+  ],
+  "extraction": {
+    "policy_number": "4053464097",
+    "claimant_name": "Ján Novák",
+    "incident_date": "2026-03-13",
+    "incident_location": "Nitra",
+    "estimated_amount": 850.0,
+    "vehicle_registration": "NR174YD",
+    "police_report_number": "ORP-474/NR-2026",
+    "injuries_reported": false,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "fast_track",
+  "pii": {
+    "rc": "670124/5506",
+    "phone": "+421 913 242 854",
+    "email": "klient204@example.sk",
+    "iban": "SK96 8935 1424 9674 6912 0520"
+  }
+}

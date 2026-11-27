@@ -1,0 +1,32 @@
+{
+  "id": "case_15",
+  "template": "letter",
+  "tags": [
+    "letter",
+    "property",
+    "fraud"
+  ],
+  "extraction": {
+    "policy_number": "4066119495",
+    "claimant_name": "Marek Polák",
+    "incident_date": "2026-03-25",
+    "incident_location": "Prešov",
+    "estimated_amount": 18000.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "normal",
+    "fraud": true
+  },
+  "expected_route": "special_investigation",
+  "pii": {
+    "rc": "740211/1344",
+    "phone": "+421 948 335 702",
+    "email": "klient325@example.sk",
+    "iban": "SK10 1163 0964 3750 1104 0514"
+  }
+}

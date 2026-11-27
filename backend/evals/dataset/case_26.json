@@ -1,0 +1,32 @@
+{
+  "id": "case_26",
+  "template": "letter",
+  "tags": [
+    "letter",
+    "health",
+    "injury"
+  ],
+  "extraction": {
+    "policy_number": "4061780050",
+    "claimant_name": "Andrej Mináč",
+    "incident_date": "2026-06-01",
+    "incident_location": "Žilina",
+    "estimated_amount": 2000.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": true,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "health",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "health_claims",
+  "pii": {
+    "rc": "670224/3546",
+    "phone": "+421 924 719 315",
+    "email": "klient834@example.sk",
+    "iban": "SK53 3335 4325 8280 8004 4114"
+  }
+}

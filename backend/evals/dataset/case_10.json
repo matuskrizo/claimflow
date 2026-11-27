@@ -1,0 +1,32 @@
+{
+  "id": "case_10",
+  "template": "form",
+  "tags": [
+    "form",
+    "property",
+    "urgent"
+  ],
+  "extraction": {
+    "policy_number": "4034127884",
+    "claimant_name": "Eva Kollárová",
+    "incident_date": "2026-04-03",
+    "incident_location": "Banská Bystrica",
+    "estimated_amount": 3200.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": false
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "property_claims",
+  "pii": {
+    "rc": "985817/5119",
+    "phone": "+421 940 796 838",
+    "email": "klient217@example.sk",
+    "iban": "SK97 8797 4371 5573 1827 4808"
+  }
+}

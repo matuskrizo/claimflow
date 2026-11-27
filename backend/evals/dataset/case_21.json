@@ -1,0 +1,33 @@
+{
+  "id": "case_21",
+  "template": "form",
+  "tags": [
+    "form",
+    "travel",
+    "abroad",
+    "injury"
+  ],
+  "extraction": {
+    "policy_number": "4087832216",
+    "claimant_name": "Zuzana Baláková",
+    "incident_date": "2026-08-03",
+    "incident_location": "Split",
+    "estimated_amount": 3900.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": true,
+    "third_party_involved": false
+  },
+  "classification": {
+    "line_of_business": "travel",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "travel_claims",
+  "pii": {
+    "rc": "636024/9883",
+    "phone": "+421 905 158 151",
+    "email": "klient698@example.sk",
+    "iban": "SK71 8238 8701 2579 0931 8320"
+  }
+}

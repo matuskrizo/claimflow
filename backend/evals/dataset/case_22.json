@@ -1,0 +1,31 @@
+{
+  "id": "case_22",
+  "template": "letter",
+  "tags": [
+    "letter",
+    "travel"
+  ],
+  "extraction": {
+    "policy_number": "4022562241",
+    "claimant_name": "Tomáš Molnár",
+    "incident_date": "2026-05-16",
+    "incident_location": "Trenčín",
+    "estimated_amount": 2400.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "travel",
+    "urgency": "normal",
+    "fraud": false
+  },
+  "expected_route": "travel_claims",
+  "pii": {
+    "rc": "650303/2113",
+    "phone": "+421 916 222 683",
+    "email": "klient352@example.sk",
+    "iban": "SK84 9740 0651 1343 6868 9562"
+  }
+}

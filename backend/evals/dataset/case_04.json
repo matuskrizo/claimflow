@@ -1,0 +1,32 @@
+{
+  "id": "case_04",
+  "template": "form",
+  "tags": [
+    "form",
+    "motor",
+    "injury"
+  ],
+  "extraction": {
+    "policy_number": "4085893910",
+    "claimant_name": "Lucia Vargová",
+    "incident_date": "2026-02-08",
+    "incident_location": "Košice",
+    "estimated_amount": 2900.0,
+    "vehicle_registration": "NR690ZR",
+    "police_report_number": "ORP-150/NR-2026",
+    "injuries_reported": true,
+    "third_party_involved": true
+  },
+  "classification": {
+    "line_of_business": "motor",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "motor_claims",
+  "pii": {
+    "rc": "826009/1711",
+    "phone": "+421 938 227 487",
+    "email": "klient180@example.sk",
+    "iban": "SK80 4803 5925 9459 3150 1139"
+  }
+}

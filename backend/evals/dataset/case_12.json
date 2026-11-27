@@ -1,0 +1,31 @@
+{
+  "id": "case_12",
+  "template": "email",
+  "tags": [
+    "email",
+    "property"
+  ],
+  "extraction": {
+    "policy_number": "4076453392",
+    "claimant_name": "Jana Krajčírová",
+    "incident_date": "2026-06-24",
+    "incident_location": "Žilina",
+    "estimated_amount": 12000.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": false,
+    "third_party_involved": null
+  },
+  "classification": {
+    "line_of_business": "property",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "property_claims",
+  "pii": {
+    "rc": "835318/9689",
+    "phone": "+421 909 431 600",
+    "email": "klient119@example.sk",
+    "iban": "SK24 5947 5038 3923 0949 3946"
+  }
+}

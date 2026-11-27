@@ -1,0 +1,82 @@
+"""Grounding check: is every extracted value backed by a verbatim quote from the document?
+
+LLMs can produce fluent but invented values ("hallucinations"). We ask the model to cite a quote
+for each field and then verify, in plain code, that
+  1. the quote really occurs in the document text the model received, and
+  2. the extracted value really occurs in that quote.
+Fields that fail either check are marked unverified and the claim goes to a human.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import date
+
+from .schemas import ClaimExtraction, FieldCheck
+
+CHECKED_FIELDS = (
+    "policy_number",
+    "claimant_name",
+    "incident_date",
+    "incident_location",
+    "damage_description",
+    "estimated_amount",
+    "vehicle_registration",
+    "police_report_number",
+    "injuries_reported",
+    "third_party_involved",
+)
+
+MONTHS_SK = ("januára", "februára", "marca", "apríla", "mája", "júna", "júla", "augusta",
+             "septembra", "októbra", "novembra", "decembra")  # fmt: skip
+
+
+def norm(text: str) -> str:
+    text = unicodedata.normalize("NFC", text).lower()
+    text = text.replace(" ", " ")
+    text = re.sub(r"[\"'„“”‚‘’]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _digits(text: str) -> str:
+    return re.sub(r"\D", "", text)
+
+
+def value_in_quote(value: object, quote: str) -> bool:
+    q = norm(quote)
+    if isinstance(value, bool):
+        return bool(q)  # booleans are judgements; a supporting quote is enough
+    if isinstance(value, date):
+        day_month = re.search(rf"\b0?{value.day}\.\s?0?{value.month}\.", q)
+        month_word = re.search(rf"\b0?{value.day}\.\s?{MONTHS_SK[value.month - 1]}", q)
+        return str(value.year) in q and bool(day_month or month_word)
+    if isinstance(value, float | int):
+        whole = str(int(value))
+        return whole in _digits(q) or f"{value:.2f}".replace(".", ",") in q
+    v = norm(str(value))
+    if v in q:
+        return True
+    # tolerate small differences (e.g. "Nitra" vs "v Nitre"): most value tokens must appear in quote
+    tokens = [t for t in re.findall(r"\w+", v) if len(t) > 2]
+    if not tokens:
+        return False
+    hits = sum(1 for t in tokens if t[: max(4, len(t) - 2)] in q)
+    return hits / len(tokens) >= 0.6
+
+
+def verify(extraction: ClaimExtraction, document: str) -> list[FieldCheck]:
+    doc = norm(document)
+    quotes: dict[str, str] = {}
+    for ev in extraction.evidence:
+        quotes.setdefault(ev.field, ev.quote)
+
+    checks: list[FieldCheck] = []
+    for field in CHECKED_FIELDS:
+        value = getattr(extraction, field)
+        if value is None:
+            continue
+        quote = quotes.get(field)
+        verified = bool(quote) and norm(quote) in doc and value_in_quote(value, quote)
+        checks.append(FieldCheck(field=field, value=str(value), evidence=quote, verified=verified))
+    return checks

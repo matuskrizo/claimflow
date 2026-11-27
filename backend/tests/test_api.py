@@ -1,0 +1,64 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from claimflow.api import create_app
+from claimflow.config import Settings
+
+
+@pytest.fixture
+def client(settings, pipeline, store):
+    with TestClient(create_app(settings, pipeline, store)) as c:
+        yield c
+
+
+def upload(client, data: bytes, name="claim.pdf", **kw):
+    return client.post("/api/claims", files={"file": (name, data, "application/pdf")}, **kw)
+
+
+def test_health(client):
+    body = client.get("/api/health").json()
+    assert body["status"] == "ok"
+    assert body["llm_provider"] == "heuristic"
+    assert set(body["prompts"]) == {"extract", "classify", "summarize"}
+
+
+def test_upload_list_get_review_and_metrics(client, form_pdf):
+    created = upload(client, form_pdf).json()
+    assert created["routing"]["route"] == "fast_track"
+
+    listed = client.get("/api/claims").json()
+    assert [c["id"] for c in listed] == [created["id"]]
+
+    fetched = client.get(f"/api/claims/{created['id']}").json()
+    assert fetched["extraction"]["policy_number"] == "4053464097"
+
+    reviewed = client.post(
+        f"/api/claims/{created['id']}/review",
+        json={"reviewer": "adjuster.1", "approved_route": "motor_claims",
+              "corrections": {"estimated_amount": 900.0}, "comment": "Updated quote"},
+    ).json()  # fmt: skip
+    assert reviewed["status"] == "reviewed"
+
+    metrics = client.get("/api/metrics").json()
+    assert metrics["claims_total"] == 1
+    assert metrics["steps"]["extract"]["calls"] == 1
+
+
+def test_rejects_non_pdf(client):
+    assert upload(client, b"hello", "note.txt").status_code == 415
+
+
+def test_rejects_too_large(client, settings):
+    big = b"%PDF" + b"0" * (settings.max_upload_mb * 1024 * 1024 + 1)
+    assert upload(client, big).status_code == 413
+
+
+def test_unknown_claim_404(client):
+    assert client.get("/api/claims/nope").status_code == 404
+
+
+def test_api_key_required_when_configured(tmp_path, pipeline, store, form_pdf):
+    s = Settings(llm_provider="heuristic", api_key="secret", database_path=tmp_path / "x.db")
+    with TestClient(create_app(s, pipeline, store)) as c:
+        assert upload(c, form_pdf).status_code == 401
+        assert upload(c, form_pdf, headers={"X-API-Key": "secret"}).status_code == 200

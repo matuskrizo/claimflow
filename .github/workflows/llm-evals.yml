@@ -1,0 +1,42 @@
+name: LLM evals (Claude)
+
+# Runs the golden dataset against real Claude models whenever prompts, schemas or pipeline logic
+# change. A drop in any gated metric beyond tolerance fails the PR - the same idea as a failing
+# unit test, applied to a non-deterministic system.
+
+on:
+  pull_request:
+    paths:
+      - "backend/claimflow/prompts/**"
+      - "backend/claimflow/schemas.py"
+      - "backend/claimflow/pipeline.py"
+      - "backend/claimflow/verification.py"
+      - "backend/evals/**"
+  workflow_dispatch:
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Run evals against Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m evals.run_evals --provider anthropic
+      - name: Publish report to the job summary
+        if: always()
+        run: cat evals/reports/anthropic-latest.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: backend/evals/reports/

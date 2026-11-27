@@ -1,0 +1,32 @@
+{
+  "id": "case_24",
+  "template": "form",
+  "tags": [
+    "form",
+    "health",
+    "injury"
+  ],
+  "extraction": {
+    "policy_number": "4051554798",
+    "claimant_name": "Michal Šimko",
+    "incident_date": "2026-10-22",
+    "incident_location": "Jasná",
+    "estimated_amount": 1500.0,
+    "vehicle_registration": null,
+    "police_report_number": null,
+    "injuries_reported": true,
+    "third_party_involved": false
+  },
+  "classification": {
+    "line_of_business": "health",
+    "urgency": "high",
+    "fraud": false
+  },
+  "expected_route": "health_claims",
+  "pii": {
+    "rc": "891019/2638",
+    "phone": "+421 908 318 618",
+    "email": "klient371@example.sk",
+    "iban": "SK26 5718 1127 4002 6054 4669"
+  }
+}

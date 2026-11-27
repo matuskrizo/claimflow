@@ -1,0 +1,63 @@
+from datetime import date
+
+from claimflow.schemas import ClaimExtraction, FieldEvidence
+from claimflow.verification import value_in_quote, verify
+
+DOC = (
+    "Číslo poistnej zmluvy: 4012345678\n"
+    "Dňa 5. februára 2026 som v Žiline narazil do stĺpa. "
+    "Oprava bude stáť približne 2 300 €. Nikto nebol zranený."
+)
+
+
+def ex(**kw) -> ClaimExtraction:
+    return ClaimExtraction(**kw)
+
+
+def test_verified_when_quote_in_document_and_value_in_quote():
+    e = ex(
+        policy_number="4012345678",
+        incident_date=date(2026, 2, 5),
+        estimated_amount=2300.0,
+        injuries_reported=False,
+        evidence=[
+            FieldEvidence(field="policy_number", quote="Číslo poistnej zmluvy: 4012345678"),
+            FieldEvidence(field="incident_date", quote="Dňa 5. februára 2026"),
+            FieldEvidence(field="estimated_amount", quote="približne 2 300 €"),
+            FieldEvidence(field="injuries_reported", quote="Nikto nebol zranený."),
+        ],
+    )
+    checks = {c.field: c.verified for c in verify(e, DOC)}
+    assert checks == {
+        "policy_number": True,
+        "incident_date": True,
+        "estimated_amount": True,
+        "injuries_reported": True,
+    }
+
+
+def test_hallucinated_quote_is_rejected():
+    e = ex(
+        policy_number="4012345678",
+        evidence=[FieldEvidence(field="policy_number", quote="Zmluva 4012345678 platí od 2020")],
+    )
+    assert verify(e, DOC)[0].verified is False
+
+
+def test_value_not_in_quote_is_rejected():
+    e = ex(
+        policy_number="9999999999",
+        evidence=[FieldEvidence(field="policy_number", quote="Číslo poistnej zmluvy: 4012345678")],
+    )
+    assert verify(e, DOC)[0].verified is False
+
+
+def test_missing_evidence_is_unverified():
+    assert verify(ex(claimant_name="Ján Novák"), DOC)[0].verified is False
+
+
+def test_value_matching_is_tolerant_to_inflection():
+    assert value_in_quote("Žilina", "v Žiline narazil")
+    assert value_in_quote(date(2026, 3, 12), "dňa 12.03.2026")
+    assert value_in_quote(1250.5, "1 250,50 EUR")
+    assert not value_in_quote(date(2026, 3, 12), "dňa 13.03.2026")
