@@ -131,7 +131,16 @@ resource backend 'Microsoft.App/containerApps@2024-03-01' = {
           ]
         }
       ]
-      volumes: [{ name: 'data', storageType: 'AzureFile', storageName: envStorage.name }]
+      volumes: [
+        {
+          name: 'data'
+          storageType: 'AzureFile'
+          storageName: envStorage.name
+          // SQLite on an SMB share: 'nobrl' turns off SMB byte-range locks, which SQLite cannot use
+          // ("database is locked" at startup); uid/gid = the non-root 'app' user of the image.
+          mountOptions: 'nobrl,mfsymlinks,cache=none,uid=10001,gid=10001,dir_mode=0750,file_mode=0640'
+        }
+      ]
       // SQLite allows a single writer -> one replica. Move to PostgreSQL to scale out.
       scale: { minReplicas: 0, maxReplicas: 1 }
     }

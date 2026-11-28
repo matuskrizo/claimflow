@@ -20,7 +20,7 @@ system, and every LLM call is measured for latency, tokens and cost.
 | LLM vs. code - LLM reads, rules decide (routing rules are a reviewed TOML file, not a prompt) | `backend/claimflow/routing_rules.toml`, `routing.py` |
 | Source documents - original PDF and the insurance policy open in a dialog next to the claim | `api.py`, `frontend/src/components/DocumentDialog.tsx` |
 | Explained to users - "Ako to funguje" page: AI vs. rules, quotes, live rules, eval results | `frontend/src/components/AboutPanel.tsx` |
-| Python microservice, API integration, TDD | `backend/claimflow/api.py`, `backend/tests/` (68 tests) |
+| Python microservice, API integration, TDD | `backend/claimflow/api.py`, `backend/tests/` (78 backend + 14 frontend tests) |
 | Cloud - Docker, Azure Container Apps (Bicep), GitHub Actions | `infra/azure/`, `.github/workflows/` |
 | Frontend for end users - React + TypeScript + TanStack Query, accessible | `frontend/` |
 

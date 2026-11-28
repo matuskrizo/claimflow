@@ -82,3 +82,18 @@ def test_api_error_becomes_llm_error():
     llm = AnthropicLLM(api_key="t", client=fake_client([], status=500))
     with pytest.raises(LLMError):
         llm.structured(system="s", user="u", schema=ClaimClassification, model="claude-haiku-5-5")
+
+
+def test_api_key_whitespace_is_stripped(monkeypatch):
+    # A key pasted with a trailing newline breaks the HTTP header ("Connection error" on Azure).
+    from claimflow.config import Settings
+    from claimflow.llm import build_llm
+
+    seen = {}
+    monkeypatch.setattr(
+        "claimflow.llm.anthropic_client.anthropic.Anthropic",
+        lambda **kw: seen.update(kw) or object(),
+    )
+    build_llm(Settings(llm_provider="anthropic", ANTHROPIC_API_KEY=" sk-ant-test\n"))
+
+    assert seen["api_key"] == "sk-ant-test"
