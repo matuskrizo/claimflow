@@ -26,8 +26,10 @@ class Settings(BaseSettings):
     extraction_model: str = "claude-sonnet-5-5"
     classification_model: str = "claude-haiku-5-5"
     summary_model: str = "claude-haiku-5-5"
-    max_output_tokens: int = 2048
-    llm_timeout_seconds: float = 60.0
+    # Current Claude models think by default and thinking counts toward max_tokens, so leave room;
+    # you pay only for tokens actually generated.
+    max_output_tokens: int = 16000
+    llm_timeout_seconds: float = 90.0
     llm_max_retries: int = 2
 
     # Storage

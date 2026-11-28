@@ -10,6 +10,7 @@ from __future__ import annotations
 import time
 
 import anthropic
+import pydantic
 
 from .base import LLMError, LLMResponse, T
 from .pricing import cost_usd
@@ -21,7 +22,7 @@ class AnthropicLLM:
     def __init__(
         self,
         api_key: str,
-        max_output_tokens: int = 2048,
+        max_output_tokens: int = 16000,
         timeout_seconds: float = 60.0,
         max_retries: int = 2,
         client: anthropic.Anthropic | None = None,
@@ -43,6 +44,12 @@ class AnthropicLLM:
             )
         except anthropic.APIError as exc:
             raise LLMError(f"Chyba Anthropic API: {exc}") from exc
+        except pydantic.ValidationError as exc:
+            # The SDK parses the JSON before we can look at stop_reason: a cut-off answer (thinking
+            # used up max_tokens) arrives here as a validation error, not as stop_reason.
+            raise LLMError(
+                "Model vrátil neplatný alebo orezaný JSON (pravdepodobne minul max_tokens)."
+            ) from exc
         latency_ms = (time.perf_counter() - started) * 1000
 
         if message.stop_reason == "max_tokens":

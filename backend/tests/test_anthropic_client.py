@@ -97,3 +97,26 @@ def test_api_key_whitespace_is_stripped(monkeypatch):
     build_llm(Settings(llm_provider="anthropic", ANTHROPIC_API_KEY=" sk-ant-test\n"))
 
     assert seen["api_key"] == "sk-ant-test"
+
+
+def test_cut_off_json_is_reported_as_truncated_not_crash():
+    # Seen on Azure: thinking used up max_tokens, the JSON stopped mid-object and the SDK's
+    # parser raised a pydantic ValidationError that crashed the request instead of a clean error.
+    cut = '{"line_of_business": "motor", "urgency": "nor'
+    llm = AnthropicLLM(api_key="t", client=fake_client([], stop_reason="max_tokens", text=cut))
+    with pytest.raises(LLMError, match="orezaný"):
+        llm.structured(system="s", user="u", schema=ClaimClassification, model="claude-haiku-5-5")
+
+
+def test_invalid_json_becomes_llm_error():
+    llm = AnthropicLLM(api_key="t", client=fake_client([], text="not json"))
+    with pytest.raises(LLMError, match="neplatný"):
+        llm.structured(system="s", user="u", schema=ClaimClassification, model="claude-haiku-5-5")
+
+
+def test_default_output_budget_leaves_room_for_thinking():
+    # Current models think by default and thinking counts toward max_tokens; 2048 was too little
+    # for long claims with full-sentence quotes.
+    from claimflow.config import Settings
+
+    assert Settings().max_output_tokens >= 16000
