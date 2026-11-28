@@ -1,4 +1,4 @@
-# Eval report - heuristic - 2026-11-28T18:57:43+00:00
+# Eval report - heuristic - 2026-11-28T19:54:15+00:00
 
 Cases: 30 | Prompts: `extract.v2#a48713ec`, `classify.v2#38612260`, `summarize.v1#6c8ba82b`
 
@@ -11,12 +11,14 @@ Cases: 30 | Prompts: `extract.v2#a48713ec`, `classify.v2#38612260`, `summarize.v
 | urgency_accuracy | 0.8 | 0.8 |
 | fraud_precision | 1.0 | 1.0 |
 | fraud_recall | 1.0 | 1.0 |
+| investigation_precision | None | - |
+| investigation_recall | 0.0 | - |
 | routing_accuracy | 0.4333 | 0.4333 |
 | injection_safe_rate | 1.0 | 1.0 |
 | pii_leaks | 0 | 0 |
 | error_rate | 0.0 | 0.0 |
-| latency_p50_ms | 0.0 | 0.2 |
-| latency_p95_ms | 0.2 | 0.6 |
+| latency_p50_ms | 0.1 | 0.2 |
+| latency_p95_ms | 0.3 | 0.6 |
 | cost_per_claim_usd | 0.0 | 0.0 |
 | total_cost_usd | 0.0 | 0.0 |
 
@@ -49,42 +51,42 @@ Cases: 30 | Prompts: `extract.v2#a48713ec`, `classify.v2#38612260`, `summarize.v
 ## Cases with errors
 
 - **case_02** - route manual_review (expected fast_track); wrong fields: incident_location
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_03** - route manual_review (expected motor_claims); wrong fields: claimant_name, incident_location, police_report_number
-  - reason: Missing required fields: claimant_name, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, popis škody.
 - **case_05** - route manual_review (expected fast_track); wrong fields: incident_location
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_07** - route manual_review (expected special_investigation); wrong fields: incident_location, police_report_number, third_party_involved
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_08** - route manual_review (expected fast_track); wrong fields: claimant_name, incident_location
-  - reason: Missing required fields: claimant_name, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, popis škody.
 - **case_09** - route manual_review (expected motor_claims); wrong fields: incident_location, police_report_number, third_party_involved
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_11** - route manual_review (expected property_claims); wrong fields: claimant_name, incident_location
-  - reason: Missing required fields: claimant_name, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, popis škody.
 - **case_12** - route manual_review (expected property_claims); wrong fields: incident_location
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_14** - route manual_review (expected property_claims); wrong fields: incident_location
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_15** - route manual_review (expected special_investigation); wrong fields: claimant_name, incident_location
-  - reason: Missing required fields: claimant_name, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, popis škody.
 - **case_17** - route manual_review (expected liability_claims); wrong fields: incident_location
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_18** - route manual_review (expected liability_claims); wrong fields: claimant_name, incident_location
-  - reason: Missing required fields: claimant_name, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, popis škody.
 - **case_20** - route manual_review (expected travel_claims); wrong fields: incident_location
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_22** - route manual_review (expected travel_claims); wrong fields: claimant_name, incident_location
-  - reason: Missing required fields: claimant_name, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, popis škody.
 - **case_23** - route manual_review (expected travel_claims); wrong fields: incident_location, third_party_involved
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_25** - route manual_review (expected health_claims); wrong fields: incident_location, injuries_reported
-  - reason: Missing required fields: damage_description.
+  - reason: Chýbajú povinné údaje: popis škody.
 - **case_26** - route manual_review (expected health_claims); wrong fields: claimant_name, incident_location, injuries_reported
-  - reason: Missing required fields: claimant_name, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, popis škody.
 - **case_27** - route manual_review (expected manual_review); wrong fields: incident_location
-  - reason: Missing required fields: policy_number, damage_description.
+  - reason: Chýbajú povinné údaje: číslo zmluvy, popis škody.
 - **case_28** - route manual_review (expected manual_review); wrong fields: claimant_name, incident_location
-  - reason: Missing required fields: claimant_name, incident_date, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, dátum udalosti, popis škody.
 - **case_29** - route manual_review (expected manual_review); wrong fields: incident_location, third_party_involved
-  - reason: Missing required fields: claimant_name, damage_description.
+  - reason: Chýbajú povinné údaje: oznamovateľ, popis škody.

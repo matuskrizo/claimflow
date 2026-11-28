@@ -61,9 +61,10 @@ def test_unverified_value_goes_to_manual_review():
     assert decide_route(extraction(), classification(), bad).route is Route.MANUAL_REVIEW
 
 
-def test_fraud_signals_win_over_fast_track():
-    d = decide_route(extraction(), classification(fraud=["Cash payment requested"]), OK)
-    assert d.route is Route.SPECIAL_INVESTIGATION
+def test_ai_fraud_signals_block_fast_track_and_need_a_human():
+    d = decide_route(extraction(), classification(fraud=["Klient žiada hotovosť."]), OK)
+    assert d.route is Route.MOTOR_CLAIMS
+    assert d.needs_human_review is True
 
 
 def test_high_value_goes_to_senior_adjuster():
@@ -92,7 +93,7 @@ def test_failed_processing_goes_to_manual_review():
         ({}, {}, [FieldCheck(field="damage_description", value="x", verified=False)],
          "Hodnoty nie sú podložené citáciou z dokumentu: popis škody."),
         ({}, {"fraud": ["Zmluva uzatvorená pred 3 dňami."]}, OK,
-         "Znaky podvodu: Zmluva uzatvorená pred 3 dňami."),
+         "AI upozorňuje na možné znaky podvodu, posúďte ich: Zmluva uzatvorená pred 3 dňami."),
         ({"estimated_amount": 24500.0}, {}, OK, "Vysoká suma (24 500,00 € ≥ 20 000 €)."),
         ({}, {}, OK, "Motorová škoda bez zranení do 2 000 €."),
         ({"estimated_amount": 5600.0}, {"lob": LineOfBusiness.PROPERTY}, OK,
@@ -173,3 +174,74 @@ def test_last_rule_must_always_apply():
     ]}  # fmt: skip
     with pytest.raises(ValueError, match="last rule"):
         RuleSet.model_validate(data)
+
+
+# ---------------------------------------------------------------------------
+# Rules based on the policy register (deterministic, not the AI's opinion)
+# ---------------------------------------------------------------------------
+
+from claimflow.policies import PolicyRegister  # noqa: E402
+
+REGISTER = PolicyRegister.model_validate(
+    {"policies": [
+        {"number": "4012345678", "holder": "Ján Novák", "line_of_business": "motor",
+         "valid_from": "2025-01-10"},
+        {"number": "4000000005", "holder": "Ján Novák", "line_of_business": "motor",
+         "valid_from": "2026-03-07"},
+        {"number": "4000000099", "holder": "Ján Novák", "line_of_business": "motor",
+         "valid_from": "2026-04-01"},
+        {"number": "4000000777", "holder": "Ján Novák", "line_of_business": "property",
+         "valid_from": "2024-05-01"},
+    ]}
+)  # fmt: skip
+
+
+def route(policy="4012345678", fraud=(), lob=LineOfBusiness.MOTOR, **kw):
+    return decide_route(
+        extraction(policy_number=policy, **kw), classification(lob, fraud), OK, policies=REGISTER
+    )
+
+
+def test_incident_shortly_after_policy_start_goes_to_investigation():
+    d = route(policy="4000000005")  # incident 12. 3. 2026, policy from 7. 3. 2026
+    assert d.route is Route.SPECIAL_INVESTIGATION
+    assert d.rule == "Krátko po uzatvorení zmluvy"
+    assert d.reasons == ["Udalosť nastala 5 dní po začiatku poistenia (zmluva od 7. 3. 2026)."]
+
+
+def test_policy_missing_in_register_goes_to_manual_review():
+    d = route(policy="4099999999")
+    assert (d.route, d.rule) == (Route.MANUAL_REVIEW, "Problém so zmluvou")
+    assert d.reasons == ["Zmluva č. 4099999999 sa v registri zmlúv nenašla."]
+
+
+def test_incident_before_policy_start_goes_to_manual_review():
+    d = route(policy="4000000099")
+    assert d.route is Route.MANUAL_REVIEW
+    assert d.reasons == ["Udalosť nastala pred začiatkom poistenia (zmluva od 1. 4. 2026)."]
+
+
+def test_policy_for_another_line_goes_to_manual_review():
+    d = route(policy="4000000777")  # property policy, motor claim
+    assert d.route is Route.MANUAL_REVIEW
+    assert d.reasons == ["Zmluva kryje majetok, nie motorové vozidlá."]
+
+
+def test_ai_suspicion_alone_goes_to_handler_queue_not_investigation():
+    # Investigation needs hard evidence; the AI's opinion is a warning for the claims handler.
+    d = route(fraud=["Hotovosť bez dokladov."])
+    assert d.route is Route.MOTOR_CLAIMS
+    assert d.needs_human_review is True
+    assert d.reasons == [
+        "AI upozorňuje na možné znaky podvodu, posúďte ich: Hotovosť bez dokladov."
+    ]
+
+
+def test_ai_suspicion_blocks_fast_track():
+    d = route(fraud=["Tlak na rýchlu výplatu."], estimated_amount=800.0)
+    assert d.route is not Route.FAST_TRACK
+
+
+def test_without_register_policy_rules_do_not_fire():
+    d = decide_route(extraction(policy_number="4099999999"), classification(), OK)
+    assert d.route is Route.FAST_TRACK

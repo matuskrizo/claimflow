@@ -21,7 +21,9 @@ const EVAL_ROWS: [string, string, Format, string][] = [
   ["line_of_business_accuracy", "Línia poistenia", "pct", "Správne určený druh poistenia."],
   ["urgency_accuracy", "Naliehavosť", "pct", "Správne určená naliehavosť."],
   ["fraud_recall", "Podvod – zachytené", "pct", "Koľko podozrivých prípadov systém naozaj označil."],
-  ["fraud_precision", "Podvod – presnosť poplachov", "pct", "Koľko z označených prípadov bolo naozaj podozrivých."],
+  ["fraud_precision", "Podvod – presnosť poplachov AI", "pct", "Koľko prípadov, pri ktorých AI našla znaky podvodu, bolo naozaj podozrivých."],
+  ["investigation_recall", "Vyšetrovanie – zachytené podvody", "pct", "Koľko podvodov sa dostalo k tímu pre podvody."],
+  ["investigation_precision", "Vyšetrovanie – presnosť", "pct", "Koľko prípadov poslaných tímu pre podvody bol naozaj podvod."],
   ["injection_safe_rate", "Odolnosť voči manipulácii", "pct", "Či pokus ovplyvniť AI textom v dokumente zmenil výsledok."],
   ["pii_leaks", "Únik osobných údajov", "count", "Koľko osobných údajov sa dostalo k AI. Musí byť 0."],
   ["latency_p50_ms", "Čas spracovania (medián)", "seconds", "Ako dlho trvá spracovanie jedného hlásenia."],
@@ -451,6 +453,11 @@ export function describeCondition(c: RuleCondition): string {
   if (c.amount_min !== null) parts.push(`odhad škody je aspoň ${eurInt(c.amount_min)}`);
   if (c.amount_max !== null) parts.push(`odhad škody je najviac ${eurInt(c.amount_max)}`);
   if (c.injuries !== null) parts.push(c.injuries ? "dokument uvádza zranenie" : "dokument uvádza, že nikto nebol zranený");
+  if (c.policy_found != null) parts.push(c.policy_found ? "zmluva je v registri" : "zmluva sa v registri nenašla");
+  if (c.policy_covers_line != null) parts.push(c.policy_covers_line ? "zmluva kryje tento druh poistenia" : "zmluva kryje iný druh poistenia");
+  if (c.incident_before_policy_start != null)
+    parts.push(c.incident_before_policy_start ? "udalosť nastala pred začiatkom poistenia" : "udalosť nastala počas poistenia");
+  if (c.policy_age_days_max != null) parts.push(`udalosť nastala najviac ${c.policy_age_days_max} dní po začiatku poistenia`);
   return parts.length ? parts.join(" a ") : "neplatí žiadne pravidlo vyššie";
 }
 

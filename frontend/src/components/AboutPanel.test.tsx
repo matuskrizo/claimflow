@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import type { EvalRun } from "../api";
-import { AboutView } from "./AboutPanel";
+import { AboutView, describeCondition } from "./AboutPanel";
 
 const run = (provider: string, routing: number, extra: Partial<EvalRun> = {}): EvalRun => ({
   provider,
@@ -72,6 +72,10 @@ test("explains each routing rule in plain Slovak", () => {
             amount_max: 2000,
             line_of_business: ["motor"],
             injuries: false,
+            policy_found: null,
+            policy_covers_line: null,
+            incident_before_policy_start: null,
+            policy_age_days_max: null,
           },
         ],
       },
@@ -85,4 +89,16 @@ test("explains each routing rule in plain Slovak", () => {
   );
   expect(rule).toHaveTextContent("Rýchla likvidácia");
   expect(rule).toHaveTextContent("automaticky");
+});
+
+test("describes policy-register criteria in plain Slovak", () => {
+  const base = {
+    reason: "r", missing_required: null, unverified: null, fraud_signals: null, amount_min: null,
+    amount_max: null, line_of_business: null, injuries: null, policy_found: null,
+    policy_covers_line: null, incident_before_policy_start: null, policy_age_days_max: null,
+  };
+  expect(describeCondition({ ...base, policy_age_days_max: 14 })).toBe(
+    "udalosť nastala najviac 14 dní po začiatku poistenia",
+  );
+  expect(describeCondition({ ...base, policy_found: false })).toBe("zmluva sa v registri nenašla");
 });

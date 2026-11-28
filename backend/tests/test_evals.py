@@ -53,3 +53,24 @@ def test_failures_list_unverified_fields_with_their_quotes():
     assert failure["unverified"] == [
         {"field": "estimated_amount", "value": "2300.0", "quote": "dvetisíctristo eur"}
     ]
+
+
+def test_investigation_metrics_count_routing_not_ai_opinion():
+    # What costs money is a case sent to the fraud team, not a flag in the AI output.
+    from evals.run_evals import FIELDS, summarise
+
+    def row(i, fraud_truth, route_pred):
+        return {
+            "id": f"c{i}", "template": "email", "tags": [], "hallucinated": [], "checks": [],
+            "fields": dict.fromkeys(FIELDS, True), "lob_ok": True, "urgency_ok": True,
+            "fraud_truth": fraud_truth, "fraud_pred": True, "route_truth": route_pred,
+            "route_pred": route_pred, "pii_leaks": [], "latency_ms": 1.0, "cost_usd": 0.0,
+            "errors": [], "reasons": [], "pred_amount": None,
+        }  # fmt: skip
+
+    rows = [row(1, True, "special_investigation"), row(2, False, "special_investigation"),
+            row(3, True, "manual_review"), row(4, False, "property_claims")]  # fmt: skip
+    m = summarise(rows, "test")["metrics"]
+
+    assert m["investigation_precision"] == 0.5  # 1 of 2 sent to the fraud team was fraud
+    assert m["investigation_recall"] == 0.5  # 1 of 2 frauds reached the fraud team

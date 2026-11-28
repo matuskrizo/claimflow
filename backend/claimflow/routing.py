@@ -7,6 +7,7 @@ module is a small, tested engine that applies them in order.
 
 from __future__ import annotations
 
+from .policies import PolicyRegister
 from .rules import Condition, RuleSet, default_rules
 from .schemas import (
     ClaimClassification,
@@ -44,6 +45,10 @@ def _labels(fields: list[str]) -> str:
     return ", ".join(FIELD_LABELS.get(f, f) for f in fields)
 
 
+def _sk_date(d) -> str:
+    return f"{d.day}. {d.month}. {d.year}"
+
+
 def _eur(amount: float, decimals: int = 2) -> str:
     """Slovak money format: 24 500,00 €."""
     return f"{amount:,.{decimals}f}".replace(",", " ").replace(".", ",") + " €"
@@ -58,6 +63,7 @@ class _Facts:
         classification: ClaimClassification,
         checks: list[FieldCheck],
         required: list[str],
+        policies: PolicyRegister | None,
     ) -> None:
         self.missing = [f for f in required if getattr(extraction, f) is None]
         self.unverified = [c.field for c in checks if not c.verified]
@@ -65,6 +71,15 @@ class _Facts:
         self.amount = extraction.estimated_amount
         self.line = classification.line_of_business
         self.injuries = extraction.injuries_reported
+        # Policy facts. Without a register they are unknown and policy criteria never match.
+        self.policies_known = policies is not None
+        self.policy_number = extraction.policy_number
+        self.policy = policies.get(extraction.policy_number) if policies else None
+        self.days_since_start = (
+            (extraction.incident_date - self.policy.valid_from).days
+            if self.policy and extraction.incident_date
+            else None
+        )
 
     def matches(self, c: Condition) -> bool:
         tests = [
@@ -75,6 +90,23 @@ class _Facts:
             c.amount_max is None or (self.amount is not None and self.amount <= c.amount_max),
             c.line_of_business is None or self.line in c.line_of_business,
             c.injuries is None or self.injuries is c.injuries,
+            c.policy_found is None
+            or (self.policies_known and (self.policy is not None) == c.policy_found),
+            c.policy_covers_line is None
+            or (
+                self.policy is not None
+                and (self.policy.line_of_business == self.line) == c.policy_covers_line
+            ),
+            c.incident_before_policy_start is None
+            or (
+                self.days_since_start is not None
+                and (self.days_since_start < 0) == c.incident_before_policy_start
+            ),
+            c.policy_age_days_max is None
+            or (
+                self.days_since_start is not None
+                and 0 <= self.days_since_start <= c.policy_age_days_max
+            ),
         ]
         return all(tests)
 
@@ -87,6 +119,12 @@ class _Facts:
             "line": LINE_LABELS[self.line],
             "amount_min": "" if c.amount_min is None else _eur(c.amount_min, 0),
             "amount_max": "" if c.amount_max is None else _eur(c.amount_max, 0),
+            "policy_number": self.policy_number or "–",
+            "policy_start": _sk_date(self.policy.valid_from) if self.policy else "–",
+            "policy_line": LINE_LABELS[self.policy.line_of_business] if self.policy else "–",
+            "days_since_policy_start": "–"
+            if self.days_since_start is None
+            else str(self.days_since_start),
         }
         return c.reason.format_map(values)
 
@@ -97,6 +135,7 @@ def decide_route(
     checks: list[FieldCheck],
     *,
     rules: RuleSet | None = None,
+    policies: PolicyRegister | None = None,
 ) -> RoutingDecision:
     if extraction is None or classification is None:
         return RoutingDecision(
@@ -106,7 +145,7 @@ def decide_route(
         )
 
     rules = rules or default_rules()
-    facts = _Facts(extraction, classification, checks, rules.required_fields)
+    facts = _Facts(extraction, classification, checks, rules.required_fields, policies)
     for rule in rules.rules:
         matched = [c for c in rule.when if facts.matches(c)]
         if matched:

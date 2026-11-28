@@ -118,6 +118,10 @@ export interface RuleCondition {
   amount_max: number | null;
   line_of_business: string[] | null;
   injuries: boolean | null;
+  policy_found: boolean | null;
+  policy_covers_line: boolean | null;
+  incident_before_policy_start: boolean | null;
+  policy_age_days_max: number | null;
 }
 
 export interface Rule {

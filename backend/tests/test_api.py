@@ -118,9 +118,10 @@ def test_upload_errors_are_slovak(client):
 def test_rules_endpoint_lists_rules_in_order(client):
     rules = client.get("/api/rules").json()
 
-    assert [r["name"] for r in rules["rules"]][:2] == [
+    assert [r["name"] for r in rules["rules"]][:3] == [
         "Neúplné alebo nepodložené údaje",
-        "Podozrenie z podvodu",
+        "Problém so zmluvou",
+        "Krátko po uzatvorení zmluvy",
     ]
     assert rules["rules"][-1]["route"] == "by_line"
 

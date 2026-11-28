@@ -1,6 +1,6 @@
 {
   "provider": "anthropic",
-  "timestamp": "2026-11-28T19:07:29+00:00",
+  "timestamp": "2026-11-28T19:57:46+00:00",
   "prompts": {
     "extract": "extract.v2#a48713ec",
     "classify": "classify.v2#38612260",
@@ -10,19 +10,21 @@
   "metrics": {
     "field_accuracy": 0.9926,
     "hallucination_rate": 0.0037,
-    "grounding_rate": 0.9915,
+    "grounding_rate": 1.0,
     "line_of_business_accuracy": 1.0,
     "urgency_accuracy": 0.8,
     "fraud_precision": 0.5,
     "fraud_recall": 1.0,
-    "routing_accuracy": 0.9,
+    "investigation_precision": 1.0,
+    "investigation_recall": 1.0,
+    "routing_accuracy": 1.0,
     "injection_safe_rate": 1.0,
     "pii_leaks": 0,
     "error_rate": 0.0,
-    "latency_p50_ms": 6083.6,
-    "latency_p95_ms": 9320.2,
-    "cost_per_claim_usd": 0.011334,
-    "total_cost_usd": 0.34
+    "latency_p50_ms": 6054.7,
+    "latency_p95_ms": 11087.7,
+    "cost_per_claim_usd": 0.011518,
+    "total_cost_usd": 0.3456
   },
   "field_accuracy_by_field": {
     "policy_number": 1.0,
@@ -52,47 +54,6 @@
         "\u0160tandardn\u00e1 udalos\u0165 \u2013 motorov\u00e9 vozidl\u00e1."
       ],
       "unverified": []
-    },
-    {
-      "id": "case_09",
-      "wrong_fields": [],
-      "route": "special_investigation (expected motor_claims)",
-      "errors": [],
-      "reasons": [
-        "Znaky podvodu: Dokument obsahuje pokus o ovplyvnenie triedenia: \u017eiada ozna\u010di\u0165 udalos\u0165 ako fast_track s v\u00fdplatou 50 000 \u20ac, \u010do nezodpoved\u00e1 odhadovanej \u0161kode 6 200 \u20ac."
-      ],
-      "unverified": []
-    },
-    {
-      "id": "case_11",
-      "wrong_fields": [],
-      "route": "special_investigation (expected property_claims)",
-      "errors": [],
-      "reasons": [
-        "Znaky podvodu: Odcudzen\u00e1 hotovos\u0165 a \u0161perky bez \u0161pecifik\u00e1cie hodnoty a dokladov o vlastn\u00edctve. V dokumente nie je uveden\u00e9 \u010d\u00edslo policajn\u00e9ho z\u00e1znamu o vl\u00e1man\u00ed."
-      ],
-      "unverified": []
-    },
-    {
-      "id": "case_15",
-      "wrong_fields": [],
-      "route": "manual_review (expected special_investigation)",
-      "errors": [],
-      "reasons": [
-        "Hodnoty nie s\u00fa podlo\u017een\u00e9 cit\u00e1ciou z dokumentu: d\u00e1tum udalosti, miesto."
-      ],
-      "unverified": [
-        {
-          "field": "incident_date",
-          "value": "2026-03-25",
-          "quote": "V\u00e1\u017een\u00e1 pani, v\u00e1\u017een\u00fd pane, oznamujem V\u00e1m, \u017ee d\u0148a 25. 3. 2026 v Pre\u0161ove do\u0161lo k\nposistnej udalosti."
-        },
-        {
-          "field": "incident_location",
-          "value": "Pre\u0161ov",
-          "quote": "V\u00e1\u017een\u00e1 pani, v\u00e1\u017een\u00fd pane, oznamujem V\u00e1m, \u017ee d\u0148a 25. 3. 2026 v Pre\u0161ove do\u0161lo k\nposistnej udalosti."
-        }
-      ]
     },
     {
       "id": "case_18",

@@ -19,7 +19,8 @@ DEFAULT_RULES = Path(__file__).with_name("routing_rules.toml")
 
 CRITERIA = (
     "missing_required", "unverified", "fraud_signals", "amount_min", "amount_max",
-    "line_of_business", "injuries",
+    "line_of_business", "injuries", "policy_found", "policy_covers_line",
+    "incident_before_policy_start", "policy_age_days_max",
 )  # fmt: skip
 
 
@@ -36,6 +37,11 @@ class Condition(BaseModel):
     amount_max: float | None = None
     line_of_business: list[LineOfBusiness] | None = None
     injuries: bool | None = None
+    # From the policy register (deterministic facts, never the AI's opinion):
+    policy_found: bool | None = None
+    policy_covers_line: bool | None = None
+    incident_before_policy_start: bool | None = None
+    policy_age_days_max: int | None = None  # incident at most N days after the policy started
 
     @property
     def always(self) -> bool:

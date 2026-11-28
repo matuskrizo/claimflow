@@ -25,6 +25,7 @@ from .config import Settings
 from .llm.base import LLMClient, LLMError, T
 from .pdf_text import PdfTextError, extract_text
 from .pii import redact
+from .policies import load_register
 from .routing import decide_route
 from .rules import load_rules
 from .schemas import (
@@ -64,6 +65,7 @@ class ClaimPipeline:
         self.settings = settings
         self.on_llm_request = on_llm_request
         self.rules = load_rules(settings.rules_path)
+        self.policies = load_register(settings.policies_dir / "register.json")
 
     # -- one LLM step ------------------------------------------------------------------------
 
@@ -175,6 +177,7 @@ class ClaimPipeline:
             classification,
             checks,
             rules=self.rules,
+            policies=self.policies,
         )
 
         return ClaimResult(
