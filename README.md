@@ -62,6 +62,20 @@ make reprocess                    # re-run stored claims after a prompt/rule cha
 Without an API key the app runs with `CLAIMFLOW_LLM_PROVIDER=heuristic` - a rule-based baseline
 behind the same interface, which is also what CI evaluates.
 
+## Deploy to Azure
+
+The app is always password-protected on Azure (HTTP basic auth in nginx, plus a limit on uploads).
+
+```bash
+az login
+# images: pushed to ghcr.io by the "Publish images" workflow after CI passes on main
+export ANTHROPIC_API_KEY=sk-ant-...  BASIC_AUTH_PASSWORD='<min. 12 characters>'
+GH_USER=<github-user> ./infra/azure/deploy.sh claimflow-rg westeurope   # prints the URL
+make seed URL=https://<app-url>                     # a few demo claims (~0.10 USD)
+GH_USER=<github-user> ./infra/azure/update.sh sha-<commit>   # roll out a new version
+az group delete --name claimflow-rg --yes           # remove everything
+```
+
 ## Evaluation
 
 30 synthetic Slovak claims (forms, e-mails, letters) incl. missing data, fraud signals and a

@@ -26,6 +26,14 @@ param anthropicApiKey string
 @description('API key required by the backend (X-API-Key). nginx adds it for the frontend.')
 param claimflowApiKey string = newGuid()
 
+@description('User name for the password-protected app (HTTP basic auth on the frontend).')
+param basicAuthUser string = 'claimflow'
+
+@secure()
+@description('Password for the app. Required: the public URL is never deployed without it.')
+@minLength(12)
+param basicAuthPassword string
+
 var storageName = toLower('${prefix}${uniqueString(resourceGroup().id)}')
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
@@ -140,7 +148,10 @@ resource frontend 'Microsoft.App/containerApps@2024-03-01' = {
         external: true
         targetPort: 8080
       }
-      secrets: [{ name: 'claimflow-api-key', value: claimflowApiKey }]
+      secrets: [
+        { name: 'claimflow-api-key', value: claimflowApiKey }
+        { name: 'basic-auth-password', value: basicAuthPassword }
+      ]
     }
     template: {
       containers: [
@@ -151,6 +162,8 @@ resource frontend 'Microsoft.App/containerApps@2024-03-01' = {
           env: [
             { name: 'API_UPSTREAM', value: 'https://${backend.properties.configuration.ingress.fqdn}' }
             { name: 'API_KEY', secretRef: 'claimflow-api-key' }
+            { name: 'BASIC_AUTH_USER', value: basicAuthUser }
+            { name: 'BASIC_AUTH_PASSWORD', secretRef: 'basic-auth-password' }
           ]
         }
       ]

@@ -8,6 +8,8 @@
 #       docker build -t ghcr.io/<user>/claimflow-frontend:latest frontend && docker push ...
 #     (make the GHCR packages public, or add registry credentials to main.bicep)
 #   - ANTHROPIC_API_KEY exported in your shell
+#   - BASIC_AUTH_PASSWORD exported (min. 12 characters): the app is always password-protected.
+#     Optional BASIC_AUTH_USER (default: claimflow).
 #
 # Usage: GH_USER=<github-user> ./infra/azure/deploy.sh [resource-group] [location]
 set -euo pipefail
@@ -16,6 +18,8 @@ RG="${1:-claimflow-rg}"
 LOCATION="${2:-westeurope}"
 : "${GH_USER:?Set GH_USER to your GitHub user name}"
 : "${ANTHROPIC_API_KEY:?Export ANTHROPIC_API_KEY first}"
+: "${BASIC_AUTH_PASSWORD:?Export BASIC_AUTH_PASSWORD (min. 12 characters) to protect the app}"
+BASIC_AUTH_USER="${BASIC_AUTH_USER:-claimflow}"
 
 az group create --name "$RG" --location "$LOCATION" --output none
 
@@ -26,6 +30,8 @@ az deployment group create \
       backendImage="ghcr.io/${GH_USER}/claimflow-backend:latest" \
       frontendImage="ghcr.io/${GH_USER}/claimflow-frontend:latest" \
       anthropicApiKey="$ANTHROPIC_API_KEY" \
+      basicAuthUser="$BASIC_AUTH_USER" \
+      basicAuthPassword="$BASIC_AUTH_PASSWORD" \
   --query properties.outputs.url.value --output tsv
 
 echo "Tip: scale-to-zero is on (minReplicas 0) - the first request after idle takes a few seconds."

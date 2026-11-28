@@ -13,6 +13,9 @@ services:
     build: ./frontend
     environment:
       API_UPSTREAM: http://backend:8000
+      # Set both in .env to try the password protection locally; empty = no password.
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:-}
     ports:
       - "8081:8080"
     depends_on:
