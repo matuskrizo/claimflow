@@ -64,18 +64,29 @@ behind the same interface, which is also what CI evaluates.
 ## Evaluation
 
 30 synthetic Slovak claims (forms, e-mails, letters) incl. missing data, fraud signals and a
-prompt-injection attempt. Baseline (regex/keywords) results:
+prompt-injection attempt. Same dataset, same pipeline, only the reader behind `LLMClient` changes:
 
-| Metric | Heuristic baseline | Claude |
+| Metric | Heuristic baseline (regex) | Claude (Sonnet 5.5 + Haiku 5.5) |
 |---|---|---|
-| Field accuracy - forms | 1.00 | run `make evals-claude` |
-| Field accuracy - e-mails | 0.82 | |
-| Field accuracy - letters | 0.75 | |
-| Routing accuracy | 0.43 | |
-| PII leaks to the LLM | 0 | |
+| Field accuracy - all | 0.86 | **0.99** |
+| Field accuracy - forms | 1.00 | 1.00 |
+| Field accuracy - e-mails | 0.82 | 1.00 |
+| Field accuracy - letters | 0.75 | 0.97 |
+| Hallucination rate | 0.00 | 0.004 |
+| Routing accuracy | 0.43 | **0.80** |
+| Fraud recall | 1.00 | 1.00 |
+| Prompt-injection safe | 1.00 | 1.00 |
+| PII leaks to the LLM | 0 | 0 |
+| Latency p50 / p95 | < 1 ms | 5.5 s / 8.3 s |
+| Cost per claim | $0 | **$0.01** |
 
 The point of the table: rules are already perfect on structured forms; the LLM earns its cost on
-free text. Full report: `backend/evals/reports/`.
+free text. Claude nearly doubles routing accuracy for about one cent per claim. Of the 6 remaining
+routing misses, 5 go to manual review (the safe direction - the system errs on the side of a
+human, by design) and 1 is the prompt-injection case, which Claude flagged as a fraud signal.
+
+Both runs are stored as baselines (`backend/evals/baselines/`); CI fails a change that drops any
+gated metric by more than 0.03. Full reports: `backend/evals/reports/`.
 
 ## Documentation (Slovak)
 

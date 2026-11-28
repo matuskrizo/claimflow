@@ -7,6 +7,8 @@ Run from the repository root:
     backend/.venv/bin/python demo-pdf/run_demo.py                      # heuristic, offline
     backend/.venv/bin/python demo-pdf/run_demo.py --provider anthropic # Claude, needs .env
     backend/.venv/bin/python demo-pdf/run_demo.py --only demo_04 -v    # one case, details
+    backend/.venv/bin/python demo-pdf/run_demo.py --dir backend/evals/dataset --only case_11 -v \
+        --provider anthropic                                           # a golden-dataset case
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from evals.run_evals import FIELDS, same  # noqa: E402
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--provider", default="heuristic", choices=["heuristic", "anthropic"])
+    parser.add_argument("--dir", type=Path, default=HERE, help="folder with PDF + JSON cases")
     parser.add_argument("--only", help="run a single case, e.g. demo_04")
     parser.add_argument("-v", "--verbose", action="store_true", help="print field details")
     args = parser.parse_args()
@@ -35,7 +38,7 @@ def main() -> None:
     settings = Settings(llm_provider=args.provider)
     pipeline = ClaimPipeline(build_llm(settings), settings)
 
-    files = sorted(HERE.glob("demo_*.json"))
+    files = sorted(p for p in args.dir.glob("*.json") if p.with_suffix(".pdf").exists())
     if args.only:
         files = [f for f in files if f.stem == args.only]
 

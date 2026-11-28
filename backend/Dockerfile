@@ -11,9 +11,12 @@ RUN pip install --no-cache-dir .
 FROM python:3.13-slim
 ENV PATH="/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
-    CLAIMFLOW_DATABASE_PATH=/data/claimflow.db
+    CLAIMFLOW_DATABASE_PATH=/data/claimflow.db \
+    CLAIMFLOW_EVALS_DIR=/app/evals
 RUN useradd --create-home --uid 10001 app && mkdir /data && chown app /data
 COPY --from=build /venv /venv
+# Eval results as of build time, shown on the "O aplikácii" page.
+COPY evals/reports /app/evals/reports
 USER app
 WORKDIR /home/app
 EXPOSE 8000

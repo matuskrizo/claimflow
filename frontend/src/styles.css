@@ -409,6 +409,31 @@ tr.unverified q { background: none; text-decoration: underline wavy var(--danger
 .bar-fill { display: block; height: 100%; border-radius: var(--r-pill); background: var(--tone); }
 .bar-value { width: 2ch; text-align: right; font-weight: 700; color: var(--ink); }
 
+/* ---------- About ---------- */
+.about { display: grid; gap: 1.25rem; }
+.flow {
+  list-style: none; margin: 0 0 1rem; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1rem;
+}
+.flow-step {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start;
+  padding: 1rem; border: 1px solid var(--line-soft); border-radius: var(--r-md); background: #fbfcff;
+}
+.flow-num {
+  display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--blue-50); color: var(--blue); font-weight: 700; font-size: 0.9rem;
+}
+.flow-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.flow-head h4 { font-size: 0.98rem; font-weight: 700; color: var(--ink); }
+.flow-checks { margin: 0; padding-left: 1rem; display: grid; gap: 0.25rem; font-size: 0.86rem; color: #3a4060; }
+.failures { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.failures li { padding: 0.75rem 0.9rem; border: 1px solid var(--line-soft); border-radius: var(--r-md); }
+.failures p { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
+.failure-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.kv-row { display: contents; }
+.about-list { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.6rem; font-size: 0.92rem; line-height: 1.5; color: var(--text); }
+.kv code, .empty code { font-size: 0.8rem; overflow-wrap: anywhere; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1280px) {
   .overview { grid-template-columns: 1fr 1fr; }

@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -84,3 +86,24 @@ def test_review_rejects_oversized_fields(client, form_pdf):
 
     for body in (too_long_name, too_many_fixes, too_long_comment):
         assert client.post(url, json=body).status_code == 422
+
+
+def test_evals_endpoint_returns_latest_report_per_provider(settings, pipeline, store, tmp_path):
+    reports = tmp_path / "evals" / "reports"
+    reports.mkdir(parents=True)
+    report = {"provider": "anthropic", "cases": 30, "metrics": {"routing_accuracy": 0.8}}
+    (reports / "anthropic-latest.json").write_text(json.dumps(report))
+    app_settings = settings.model_copy(update={"evals_dir": tmp_path / "evals"})
+
+    with TestClient(create_app(app_settings, pipeline, store)) as c:
+        body = c.get("/api/evals").json()
+
+    assert body["runs"]["anthropic"]["metrics"]["routing_accuracy"] == 0.8
+    assert "heuristic" not in body["runs"]
+
+
+def test_evals_endpoint_without_reports_is_empty(settings, pipeline, store, tmp_path):
+    app_settings = settings.model_copy(update={"evals_dir": tmp_path / "missing"})
+
+    with TestClient(create_app(app_settings, pipeline, store)) as c:
+        assert c.get("/api/evals").json() == {"runs": {}}

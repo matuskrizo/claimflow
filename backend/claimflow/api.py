@@ -5,11 +5,13 @@ GET  /api/claims               list processed claims
 GET  /api/claims/{id}          full result incl. evidence and LLM call telemetry
 POST /api/claims/{id}/review   human decision + corrections (feeds the golden dataset)
 GET  /api/metrics              cost, latency, error and human-review rates
+GET  /api/evals                latest offline evaluation report per provider
 GET  /api/health               liveness / configuration check
 """
 
 from __future__ import annotations
 
+import json
 import secrets
 from contextlib import asynccontextmanager
 
@@ -112,6 +114,16 @@ def create_app(
     @app.get("/api/metrics", dependencies=[Depends(require_api_key)])
     def metrics(request: Request) -> dict:
         return store_of(request).metrics()
+
+    @app.get("/api/evals", dependencies=[Depends(require_api_key)])
+    def evals() -> dict:
+        """Latest eval report per provider (written by `python -m evals.run_evals`)."""
+        runs = {}
+        for provider in ("heuristic", "anthropic"):
+            path = settings.evals_dir / "reports" / f"{provider}-latest.json"
+            if path.is_file():
+                runs[provider] = json.loads(path.read_text(encoding="utf-8"))
+        return {"runs": runs}
 
     return app
 

@@ -154,6 +154,7 @@ def evaluate(provider: str, limit: int | None = None) -> dict:
                 "latency_ms": result.total_latency_ms,
                 "cost_usd": result.total_cost_usd,
                 "errors": result.errors,
+                "reasons": result.routing.reasons if result.routing else [],
                 "pred_amount": pred.get("estimated_amount"),
             }
         )
@@ -183,6 +184,12 @@ def summarise(rows: list[dict], provider: str) -> dict:
             "wrong_fields": [f for f, ok in r["fields"].items() if not ok],
             "route": f"{r['route_pred']} (expected {r['route_truth']})",
             "errors": r["errors"],
+            "reasons": r["reasons"],
+            "unverified": [
+                {"field": c["field"], "value": c["value"], "quote": c["evidence"]}
+                for c in r["checks"]
+                if not c["verified"]
+            ],
         }
         for r in rows
         if not all(r["fields"].values()) or r["route_pred"] != r["route_truth"] or r["errors"]
@@ -263,6 +270,11 @@ def to_markdown(report: dict, baseline: dict | None, problems: list[str]) -> str
                 f"{', '.join(f['wrong_fields']) or 'none'}"
                 + (f"; errors: {'; '.join(f['errors'])}" if f["errors"] else "")
             )
+            for reason in f.get("reasons", []):
+                lines.append(f"  - reason: {reason}")
+            for u in f.get("unverified", []):
+                quote = u["quote"]
+                lines.append(f"  - unverified `{u['field']}` = {u['value']!r}, quote: {quote!r}")
     return "\n".join(lines) + "\n"
 
 

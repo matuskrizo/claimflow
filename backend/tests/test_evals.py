@@ -18,3 +18,38 @@ def test_evaluate_reports_progress_per_case(capsys):
     err = capsys.readouterr().err
     assert "[1/2] case_01" in err
     assert "[2/2] case_02" in err
+
+
+def test_failures_explain_route():
+    # A failed case must say *why* it was routed, otherwise the report cannot be analysed.
+    from evals.run_evals import evaluate
+
+    report = evaluate("heuristic", limit=2)
+    failure = next(f for f in report["failures"] if f["id"] == "case_02")
+
+    assert failure["reasons"] == ["Missing required fields: damage_description."]
+
+
+def test_failures_list_unverified_fields_with_their_quotes():
+    from evals.run_evals import FIELDS, summarise
+
+    row = {
+        "id": "case_x", "template": "letter", "tags": [], "hallucinated": [],
+        "fields": dict.fromkeys(FIELDS, True),
+        "checks": [
+            {"field": "incident_location", "value": "Nitra", "evidence": "v Nitre",
+             "verified": True},
+            {"field": "estimated_amount", "value": "2300.0", "evidence": "dvetisíctristo eur",
+             "verified": False},
+        ],
+        "lob_ok": True, "urgency_ok": True, "fraud_truth": False, "fraud_pred": False,
+        "route_truth": "liability_claims", "route_pred": "manual_review",
+        "pii_leaks": [], "latency_ms": 1.0, "cost_usd": 0.0, "errors": [], "pred_amount": 2300.0,
+        "reasons": ["Values not supported by the document: estimated_amount."],
+    }  # fmt: skip
+
+    (failure,) = summarise([row], "test")["failures"]
+
+    assert failure["unverified"] == [
+        {"field": "estimated_amount", "value": "2300.0", "quote": "dvetisíctristo eur"}
+    ]

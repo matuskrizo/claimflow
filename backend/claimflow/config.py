@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # Storage
     database_path: Path = Path("data/claimflow.db")
 
+    # Evaluation reports shown on the "O aplikácii" page (backend/evals in the source tree).
+    evals_dir: Path = Path(__file__).resolve().parents[1] / "evals"
+
     # API
     max_upload_mb: int = 10
     api_key: SecretStr | None = None  # if set, clients must send X-API-Key

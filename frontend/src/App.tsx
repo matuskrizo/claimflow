@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "./api";
+import { AboutPanel } from "./components/AboutPanel";
 import { ClaimDetail } from "./components/ClaimDetail";
 import { ClaimList, ClaimToolbar, type Filter } from "./components/ClaimList";
 import { Icon } from "./components/Icon";
@@ -8,7 +9,7 @@ import { MetricsPanel } from "./components/MetricsPanel";
 import { UploadPanel } from "./components/UploadPanel";
 import { usd } from "./labels";
 
-type View = "claims" | "metrics";
+type View = "claims" | "metrics" | "about";
 
 export default function App() {
   const [view, setView] = useState<View>("claims");
@@ -38,6 +39,9 @@ export default function App() {
           <button aria-current={view === "metrics" ? "page" : undefined} onClick={() => setView("metrics")}>
             Metriky
           </button>
+          <button aria-current={view === "about" ? "page" : undefined} onClick={() => setView("about")}>
+            O aplikácii
+          </button>
         </nav>
         {view === "claims" ? (
           <label htmlFor="claim-file" className="pill pill-dark">
@@ -51,7 +55,9 @@ export default function App() {
       </header>
 
       <main id="main">
-        {view === "metrics" ? (
+        {view === "about" ? (
+          <AboutPanel onShowMetrics={() => setView("metrics")} />
+        ) : view === "metrics" ? (
           <MetricsPanel />
         ) : (
           <>

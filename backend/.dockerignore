@@ -1,7 +1,8 @@
 # Keep the build context small and free of host artefacts and secrets.
 .venv
 data
-evals
+evals/dataset
+evals/*.py
 tests
 **/__pycache__
 .pytest_cache

@@ -88,6 +88,33 @@ export interface Metrics {
   >;
 }
 
+export interface EvalFailure {
+  id: string;
+  wrong_fields: string[];
+  route: string;
+  errors: string[];
+  // Present in reports written after the failure details were added to run_evals.py.
+  reasons?: string[];
+  unverified?: { field: string; value: string | null; quote: string | null }[];
+}
+
+export interface EvalRun {
+  provider: string;
+  timestamp: string;
+  cases: number;
+  prompts: Record<string, string>;
+  metrics: Record<string, number | null>;
+  field_accuracy_by_template: Record<string, number | null>;
+  failures: EvalFailure[];
+}
+
+export interface Health {
+  status: string;
+  version: string;
+  llm_provider: string;
+  prompts: Record<string, string>;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, init);
   if (!res.ok) {
@@ -101,6 +128,8 @@ export const api = {
   listClaims: () => request<ClaimListItem[]>("/api/claims"),
   getClaim: (id: string) => request<Claim>(`/api/claims/${id}`),
   metrics: () => request<Metrics>("/api/metrics"),
+  evals: () => request<{ runs: Record<string, EvalRun> }>("/api/evals"),
+  health: () => request<Health>("/api/health"),
   uploadClaim: (file: File) => {
     const body = new FormData();
     body.append("file", file);
