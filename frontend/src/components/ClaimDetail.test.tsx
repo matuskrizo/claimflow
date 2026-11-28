@@ -77,3 +77,22 @@ test("policy button is disabled when the policy number was not found", () => {
   renderClaim();
   expect(screen.getByRole("button", { name: /Poistná zmluva/ })).toBeDisabled();
 });
+
+test("switching to another claim resets the review form to that claim's route", () => {
+  // Regression: the form kept the previous claim's route (a burglary showed "Motorové škody").
+  const client = new QueryClient();
+  const other: Claim = { ...claim, id: "def456", routing: { route: "special_investigation", reasons: [], needs_human_review: true } };
+  const { rerender } = render(
+    <QueryClientProvider client={client}>
+      <ClaimView claim={claim} />
+    </QueryClientProvider>,
+  );
+
+  rerender(
+    <QueryClientProvider client={client}>
+      <ClaimView claim={other} />
+    </QueryClientProvider>,
+  );
+
+  expect(screen.getByRole("combobox")).toHaveValue("special_investigation");
+});

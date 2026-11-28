@@ -46,7 +46,13 @@ function DetailSkeleton() {
   );
 }
 
+// Keyed by claim id: local state (review form, open dialog) must never leak from one claim to the
+// next when the handler switches cases.
 export function ClaimView({ claim }: { claim: Claim }) {
+  return <ClaimViewBody key={claim.id} claim={claim} />;
+}
+
+function ClaimViewBody({ claim }: { claim: Claim }) {
   const { routing, classification, summary } = claim;
   const verified = claim.field_checks.filter((c) => c.verified).length;
   const total = claim.field_checks.length;
