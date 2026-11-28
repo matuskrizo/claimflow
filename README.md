@@ -8,8 +8,6 @@ quote from the document, classifies the claim, writes a summary for the claims h
 it with deterministic business rules. Personal data is pseudonymised before anything leaves the
 system, and every LLM call is measured for latency, tokens and cost.
 
-![Claim detail](docs/screenshots/claim-detail.png)
-
 ## What it demonstrates
 
 | Area | Where |
@@ -58,6 +56,7 @@ make api                          # API on :8000
 make web                          # UI on :5173
 # or everything in Docker:
 make up                           # UI on :8081
+make reprocess                    # re-run stored claims after a prompt/rule change
 ```
 
 Without an API key the app runs with `CLAIMFLOW_LLM_PROVIDER=heuristic` - a rule-based baseline
@@ -92,12 +91,10 @@ quote that Claude copied with a typo - which the grounding check caught and sent
 Both runs are stored as baselines (`backend/evals/baselines/`); CI fails a change that drops any
 gated metric by more than 0.03. Full reports: `backend/evals/reports/`.
 
-## Documentation (Slovak)
+## More
 
-- [docs/ANALYZA.md](docs/ANALYZA.md) - analysis of the target role and how this project maps to it
-- [docs/SPRIEVODCA.md](docs/SPRIEVODCA.md) - detailed guide: every design decision explained
-- [docs/POHOVOR.md](docs/POHOVOR.md) - interview preparation: questions and answers
-- [docs/BEZPECNOST.md](docs/BEZPECNOST.md) - security audit: findings, severity and fixes
+- **"Ako to funguje"** page in the app - the whole system explained for claims handlers (Slovak)
+- [backend/claimflow/routing_rules.toml](backend/claimflow/routing_rules.toml) - routing rules with comments
 - [demo-pdf/README.md](demo-pdf/README.md) - 15 extra test documents that probe known weak spots
 
 All people and data in the dataset are fictional.

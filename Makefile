@@ -1,7 +1,7 @@
 # Convenience commands. Run from the repository root.
 PY := backend/.venv/bin/python
 
-.PHONY: setup test evals evals-claude dataset api mcp web up
+.PHONY: setup test evals evals-claude dataset api mcp web up reprocess
 
 setup:            ## create venv, install backend + frontend
 	python3 -m venv backend/.venv
@@ -32,3 +32,6 @@ web:              ## run the React dev server on :5173
 
 up:               ## everything in Docker on :8081
 	docker compose up --build
+
+reprocess:        ## re-run stored claims (Docker) with the current prompts and rules
+	docker compose exec backend claimflow-reprocess

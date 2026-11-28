@@ -26,6 +26,7 @@ dev = [
 [project.scripts]
 claimflow-api = "claimflow.api:run"
 claimflow-mcp = "claimflow.mcp_server:main"
+claimflow-reprocess = "claimflow.reprocess:main"
 
 [build-system]
 requires = ["setuptools>=69"]

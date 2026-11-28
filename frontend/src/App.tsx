@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "./api";
 import { AboutPanel } from "./components/AboutPanel";
 import { ClaimDetail } from "./components/ClaimDetail";
@@ -8,12 +8,31 @@ import { Icon } from "./components/Icon";
 import { MetricsPanel } from "./components/MetricsPanel";
 import { UploadPanel } from "./components/UploadPanel";
 import { usd } from "./labels";
-
-type View = "claims" | "metrics" | "about";
+import { readUrlState, urlFor, type View } from "./url";
 
 export default function App() {
-  const [view, setView] = useState<View>("claims");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // View and selected claim mirror the URL, so a case can be shared as a link (?udalost=<id>).
+  const [view, setViewState] = useState<View>(() => readUrlState(window.location.search).view);
+  const [selectedId, setSelectedState] = useState<string | null>(() => readUrlState(window.location.search).claimId);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const state = readUrlState(window.location.search);
+      setViewState(state.view);
+      setSelectedState(state.claimId);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigate = (next: { view: View; claimId: string | null }) => {
+    setViewState(next.view);
+    setSelectedState(next.claimId);
+    const url = urlFor(next);
+    if (url !== window.location.pathname + window.location.search) window.history.pushState(null, "", url);
+  };
+  const setView = (next: View) => navigate({ view: next, claimId: next === "claims" ? selectedId : null });
+  const setSelectedId = (id: string | null) => navigate({ view: "claims", claimId: id });
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
 

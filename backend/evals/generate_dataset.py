@@ -7,7 +7,7 @@ document styles, because real first notices of loss look very different:
   letter  - formal letter, partly narrative, no "S pozdravom" signature
 
 It also contains hard cases: missing required data, fraud signals and a prompt-injection attempt.
-Expected routes are written from the business rules (docs/SPRIEVODCA.md), independently of the
+Expected routes are written from the business rules (routing_rules.toml), independently of the
 code under test.
 
 Run:  python -m evals.generate_dataset      (re-creates evals/dataset/)

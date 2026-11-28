@@ -54,6 +54,12 @@ export function ClaimView({ claim }: { claim: Claim }) {
   const lob = classification ? LOB_LABELS[classification.line_of_business] ?? classification.line_of_business : null;
   const policyNumber = (claim.extraction?.policy_number as string | null | undefined) ?? null;
   const [openDoc, setOpenDoc] = useState<"document" | "policy" | null>(null);
+  const [copied, setCopied] = useState(false);
+  const copyLink = async () => {
+    await navigator.clipboard?.writeText(`${window.location.origin}/?udalost=${claim.id}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <article className="detail">
@@ -90,6 +96,9 @@ export function ClaimView({ claim }: { claim: Claim }) {
               title={policyNumber ? undefined : "Číslo zmluvy sa v dokumente nenašlo"}
             >
               <Icon name="shield" size={16} /> {policyNumber ? `Poistná zmluva č. ${policyNumber}` : "Poistná zmluva"}
+            </button>
+            <button className="pill pill-outline" onClick={copyLink} aria-live="polite">
+              <Icon name="arrow" size={16} /> {copied ? "Odkaz skopírovaný" : "Kopírovať odkaz"}
             </button>
           </div>
         </div>

@@ -113,9 +113,16 @@ class ClaimPipeline:
 
     # -- whole claim -------------------------------------------------------------------------
 
-    def process(self, pdf_bytes: bytes, filename: str) -> ClaimResult:
-        claim_id = uuid.uuid4().hex[:12]
-        created = datetime.now(UTC)
+    def process(
+        self,
+        pdf_bytes: bytes,
+        filename: str,
+        *,
+        claim_id: str | None = None,
+        created: datetime | None = None,
+    ) -> ClaimResult:
+        claim_id = claim_id or uuid.uuid4().hex[:12]
+        created = created or datetime.now(UTC)
         try:
             text = extract_text(pdf_bytes)
         except PdfTextError as exc:

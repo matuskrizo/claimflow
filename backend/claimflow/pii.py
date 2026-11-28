@@ -7,7 +7,7 @@ only, so values can be restored locally if a downstream step ever needs them.
 
 What we deliberately do NOT redact: names, policy numbers, dates, places and amounts. The task
 needs them, and regex cannot detect names reliably. That residual risk is covered contractually
-(provider DPA, zero data retention, no training on customer data) - see docs/SPRIEVODCA.md.
+(provider DPA, zero data retention, no training on customer data).
 """
 
 from __future__ import annotations
