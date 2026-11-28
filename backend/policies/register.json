@@ -1,0 +1,442 @@
+[
+  {
+    "number": "4053464097",
+    "case": "case_01",
+    "holder": "Ján Novák",
+    "address": "Mierová 41, Nitra",
+    "line_of_business": "motor",
+    "valid_from": "2025-06-19",
+    "vehicle_registration": "NR174YD",
+    "company": false
+  },
+  {
+    "number": "4088220482",
+    "case": "case_02",
+    "holder": "Peter Kováč",
+    "address": "Lipová 35, Žilina",
+    "line_of_business": "motor",
+    "valid_from": "2023-06-12",
+    "vehicle_registration": "KE138CS",
+    "company": false
+  },
+  {
+    "number": "4066126116",
+    "case": "case_03",
+    "holder": "Mária Horváthová",
+    "address": "Záhradná 50, Bratislava",
+    "line_of_business": "motor",
+    "valid_from": "2024-01-17",
+    "vehicle_registration": "ZA664SB",
+    "company": false
+  },
+  {
+    "number": "4085893910",
+    "case": "case_04",
+    "holder": "Lucia Vargová",
+    "address": "Školská 23, Košice",
+    "line_of_business": "motor",
+    "valid_from": "2023-10-28",
+    "vehicle_registration": "NR690ZR",
+    "company": false
+  },
+  {
+    "number": "4039673100",
+    "case": "case_05",
+    "holder": "Martin Tóth",
+    "address": "Hviezdoslavova 55, Martin",
+    "line_of_business": "motor",
+    "valid_from": "2023-03-04",
+    "vehicle_registration": "BA396SE",
+    "company": false
+  },
+  {
+    "number": "4082569631",
+    "case": "case_06",
+    "holder": "Zuzana Baláková",
+    "address": "Hlavná 4, Trnava",
+    "line_of_business": "motor",
+    "valid_from": "2024-06-27",
+    "vehicle_registration": "PO673FD",
+    "company": false
+  },
+  {
+    "number": "4088061052",
+    "case": "case_07",
+    "holder": "Tomáš Molnár",
+    "address": "Mierová 10, Prešov",
+    "line_of_business": "motor",
+    "valid_from": "2026-10-16",
+    "vehicle_registration": "KE481DY",
+    "company": false
+  },
+  {
+    "number": "4018427393",
+    "case": "case_08",
+    "holder": "Katarína Lukáčová",
+    "address": "Štúrova 23, Poprad",
+    "line_of_business": "motor",
+    "valid_from": "2024-05-25",
+    "vehicle_registration": "KE608YS",
+    "company": false
+  },
+  {
+    "number": "4052164119",
+    "case": "case_09",
+    "holder": "Michal Šimko",
+    "address": "Školská 47, Trenčín",
+    "line_of_business": "motor",
+    "valid_from": "2023-10-28",
+    "vehicle_registration": "MT470MK",
+    "company": false
+  },
+  {
+    "number": "4034127884",
+    "case": "case_10",
+    "holder": "Eva Kollárová",
+    "address": "Hlavná 52, Banská Bystrica",
+    "line_of_business": "property",
+    "valid_from": "2023-11-12",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4087097845",
+    "case": "case_11",
+    "holder": "Andrej Mináč",
+    "address": "Štúrova 4, Bratislava",
+    "line_of_business": "property",
+    "valid_from": "2024-10-23",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4076453392",
+    "case": "case_12",
+    "holder": "Jana Krajčírová",
+    "address": "Lipová 19, Žilina",
+    "line_of_business": "property",
+    "valid_from": "2024-09-05",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4070241505",
+    "case": "case_13",
+    "holder": "Lukáš Hudák",
+    "address": "Záhradná 40, Nitra",
+    "line_of_business": "property",
+    "valid_from": "2025-05-23",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4019824854",
+    "case": "case_14",
+    "holder": "Veronika Oravcová",
+    "address": "Školská 22, Košice",
+    "line_of_business": "property",
+    "valid_from": "2025-06-19",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4066119495",
+    "case": "case_15",
+    "holder": "Marek Polák",
+    "address": "Školská 4, Prešov",
+    "line_of_business": "property",
+    "valid_from": "2026-03-16",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4055909953",
+    "case": "case_16",
+    "holder": "Ján Novák",
+    "address": "Lipová 34, Trnava",
+    "line_of_business": "property",
+    "valid_from": "2023-08-18",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4066599395",
+    "case": "case_17",
+    "holder": "Peter Kováč",
+    "address": "Hviezdoslavova 44, Martin",
+    "line_of_business": "liability",
+    "valid_from": "2023-08-26",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4020418044",
+    "case": "case_18",
+    "holder": "Mária Horváthová",
+    "address": "Hlavná 33, Banská Bystrica",
+    "line_of_business": "liability",
+    "valid_from": "2023-12-19",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4052110478",
+    "case": "case_19",
+    "holder": "Lucia Vargová",
+    "address": "Mierová 27, Poprad",
+    "line_of_business": "liability",
+    "valid_from": "2023-09-07",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4057000147",
+    "case": "case_20",
+    "holder": "Martin Tóth",
+    "address": "Lipová 51, Barcelona",
+    "line_of_business": "travel",
+    "valid_from": "2024-02-07",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4087832216",
+    "case": "case_21",
+    "holder": "Zuzana Baláková",
+    "address": "Štúrova 19, Split",
+    "line_of_business": "travel",
+    "valid_from": "2025-05-23",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4022562241",
+    "case": "case_22",
+    "holder": "Tomáš Molnár",
+    "address": "Školská 11, Trenčín",
+    "line_of_business": "travel",
+    "valid_from": "2024-08-07",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4099141000",
+    "case": "case_23",
+    "holder": "Katarína Lukáčová",
+    "address": "Mierová 6, Rím",
+    "line_of_business": "travel",
+    "valid_from": "2025-04-23",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4051554798",
+    "case": "case_24",
+    "holder": "Michal Šimko",
+    "address": "Mierová 28, Jasná",
+    "line_of_business": "health",
+    "valid_from": "2025-07-05",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4069812891",
+    "case": "case_25",
+    "holder": "Eva Kollárová",
+    "address": "Školská 58, Nitra",
+    "line_of_business": "health",
+    "valid_from": "2024-03-20",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4061780050",
+    "case": "case_26",
+    "holder": "Andrej Mináč",
+    "address": "Štúrova 16, Žilina",
+    "line_of_business": "health",
+    "valid_from": "2025-01-06",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4048578460",
+    "case": "case_28",
+    "holder": "Lukáš Hudák",
+    "address": "Štúrova 11, Košice",
+    "line_of_business": "property",
+    "valid_from": "2024-03-24",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4043234300",
+    "case": "case_29",
+    "holder": "Ivana Kostková",
+    "address": "Záhradná 49, Split",
+    "line_of_business": "travel",
+    "valid_from": "2024-04-08",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4076640001",
+    "case": "case_30",
+    "holder": "Marek Polák",
+    "address": "Záhradná 40, Prešov",
+    "line_of_business": "property",
+    "valid_from": "2024-08-03",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4071234567",
+    "case": "demo_01",
+    "holder": "Róbert Hajdu",
+    "address": "Štúrova 11, Trnava",
+    "line_of_business": "motor",
+    "valid_from": "2025-09-18",
+    "vehicle_registration": "TT482KL",
+    "company": false
+  },
+  {
+    "number": "4088812034",
+    "case": "demo_02",
+    "holder": "Igor Mlynár",
+    "address": "Hlavná 36, Žilina",
+    "line_of_business": "motor",
+    "valid_from": "2024-08-03",
+    "vehicle_registration": "ZA731HP",
+    "company": false
+  },
+  {
+    "number": "4019283746",
+    "case": "demo_03",
+    "holder": "Michal Danko",
+    "address": "Hviezdoslavova 53, Prešov",
+    "line_of_business": "motor",
+    "valid_from": "2023-11-08",
+    "vehicle_registration": "PO552TT",
+    "company": false
+  },
+  {
+    "number": "4033356789",
+    "case": "demo_04",
+    "holder": "Daniel Whitmore",
+    "address": "Hlavná 52, Bratislava",
+    "line_of_business": "property",
+    "valid_from": "2024-10-29",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4045566778",
+    "case": "demo_05",
+    "holder": "Veronika Šulcová",
+    "address": "Záhradná 18, New York",
+    "line_of_business": "travel",
+    "valid_from": "2024-12-23",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4060708090",
+    "case": "demo_06",
+    "holder": "Ondrej Balog",
+    "address": "Mierová 44, Martin",
+    "line_of_business": "health",
+    "valid_from": "2025-03-24",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4077001122",
+    "case": "demo_07",
+    "holder": "Gabriela Šoltésová",
+    "address": "Záhradná 35, Brezno",
+    "line_of_business": "property",
+    "valid_from": "2025-02-05",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4022233344",
+    "case": "demo_08",
+    "holder": "Filip Rybár",
+    "address": "Záhradná 4, Trenčín",
+    "line_of_business": "liability",
+    "valid_from": "2025-09-27",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4031415926",
+    "case": "demo_09",
+    "holder": "Lenka Kvasňáková",
+    "address": "Štúrova 41, Levice",
+    "line_of_business": "motor",
+    "valid_from": "2024-07-27",
+    "vehicle_registration": "LV207EK",
+    "company": false
+  },
+  {
+    "number": "4050403020",
+    "case": "demo_10",
+    "holder": "Rastislav Bodnár",
+    "address": "Štúrova 35, Komárno",
+    "line_of_business": "property",
+    "valid_from": "2026-10-27",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4066554433",
+    "case": "demo_11",
+    "holder": "Tomáš Beňo",
+    "address": "Hviezdoslavova 40, Piešťany",
+    "line_of_business": "property",
+    "valid_from": "2026-11-01",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4011122233",
+    "case": "demo_12",
+    "holder": "Natália Hrušková",
+    "address": "Mierová 20, Bratislava",
+    "line_of_business": "property",
+    "valid_from": "2025-04-13",
+    "vehicle_registration": null,
+    "company": false
+  },
+  {
+    "number": "4088776655",
+    "case": "demo_13",
+    "holder": "Jozef Kubík",
+    "address": "Mierová 50, Spišská Nová Ves",
+    "line_of_business": "motor",
+    "valid_from": "2023-12-19",
+    "vehicle_registration": "SN318BA",
+    "company": false
+  },
+  {
+    "number": "4099887766",
+    "case": "demo_14",
+    "holder": "STAVMONT Slovakia s.r.o.",
+    "address": "Štúrova 20, Zlaté Moravce",
+    "line_of_business": "liability",
+    "valid_from": "2026-02-21",
+    "vehicle_registration": null,
+    "company": true
+  },
+  {
+    "number": "4055667788",
+    "case": "demo_15",
+    "holder": "Simona Kráľová",
+    "address": "Záhradná 25, Poprad",
+    "line_of_business": "motor",
+    "valid_from": "2025-07-08",
+    "vehicle_registration": "PP904RZ",
+    "company": false
+  }
+]

@@ -10,6 +10,7 @@ import {
   URGENCY_LABELS,
   usd,
 } from "../labels";
+import { DocumentDialog } from "./DocumentDialog";
 import { Icon, type IconName } from "./Icon";
 import { RouteBadge, routeTone } from "./RouteBadge";
 
@@ -51,6 +52,8 @@ export function ClaimView({ claim }: { claim: Claim }) {
   const total = claim.field_checks.length;
   const amount = claim.extraction?.estimated_amount as number | undefined;
   const lob = classification ? LOB_LABELS[classification.line_of_business] ?? classification.line_of_business : null;
+  const policyNumber = (claim.extraction?.policy_number as string | null | undefined) ?? null;
+  const [openDoc, setOpenDoc] = useState<"document" | "policy" | null>(null);
 
   return (
     <article className="detail">
@@ -76,9 +79,37 @@ export function ClaimView({ claim }: { claim: Claim }) {
               <dd className="mono">{claim.id}</dd>
             </div>
           </dl>
+          <div className="doc-actions">
+            <button className="pill pill-outline" onClick={() => setOpenDoc("document")}>
+              <Icon name="file" size={16} /> Pôvodný dokument
+            </button>
+            <button
+              className="pill pill-outline"
+              onClick={() => setOpenDoc("policy")}
+              disabled={!policyNumber}
+              title={policyNumber ? undefined : "Číslo zmluvy sa v dokumente nenašlo"}
+            >
+              <Icon name="shield" size={16} /> {policyNumber ? `Poistná zmluva č. ${policyNumber}` : "Poistná zmluva"}
+            </button>
+          </div>
         </div>
         {routing && <RouteBadge route={routing.route} label={ROUTE_LABELS[routing.route]} size="lg" />}
       </header>
+
+      {openDoc === "document" && (
+        <DocumentDialog
+          title={`Pôvodný dokument – ${claim.filename}`}
+          path={api.documentUrl(claim.id)}
+          onClose={() => setOpenDoc(null)}
+        />
+      )}
+      {openDoc === "policy" && policyNumber && (
+        <DocumentDialog
+          title={`Poistná zmluva č. ${policyNumber}`}
+          path={api.policyUrl(policyNumber)}
+          onClose={() => setOpenDoc(null)}
+        />
+      )}
 
       {routing ? (
         <section
@@ -97,6 +128,7 @@ export function ClaimView({ claim }: { claim: Claim }) {
                 <li key={r}>{r}</li>
               ))}
             </ul>
+            {routing.rule && <p className="decision-rule">Rozhodlo pravidlo: {routing.rule}</p>}
           </div>
           <ReviewForm claim={claim} />
         </section>

@@ -46,7 +46,7 @@ export interface Claim {
     confidence: number;
   } | null;
   summary: { summary_sk: string; key_facts: string[] } | null;
-  routing: { route: Route; reasons: string[]; needs_human_review: boolean } | null;
+  routing: { route: Route; reasons: string[]; needs_human_review: boolean; rule?: string | null } | null;
   pii_redactions: Record<string, number>;
   llm_calls: LLMCall[];
   total_cost_usd: number;
@@ -108,11 +108,46 @@ export interface EvalRun {
   failures: EvalFailure[];
 }
 
+// Routing rules from backend/claimflow/routing_rules.toml (GET /api/rules).
+export interface RuleCondition {
+  reason: string;
+  missing_required: boolean | null;
+  unverified: boolean | null;
+  fraud_signals: boolean | null;
+  amount_min: number | null;
+  amount_max: number | null;
+  line_of_business: string[] | null;
+  injuries: boolean | null;
+}
+
+export interface Rule {
+  name: string;
+  route: Route | "by_line";
+  human_review: boolean;
+  when: RuleCondition[];
+}
+
+export interface RuleSet {
+  required_fields: string[];
+  rules: Rule[];
+  queues: Record<string, Route>;
+}
+
 export interface Health {
   status: string;
   version: string;
   llm_provider: string;
   prompts: Record<string, string>;
+}
+
+/** Fetch a PDF and return an object URL for an <iframe>; throws with the API's Slovak message. */
+export async function fetchPdf(path: string): Promise<string> {
+  const res = await fetch(path);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.detail ?? `HTTP ${res.status}`);
+  }
+  return URL.createObjectURL(await res.blob());
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -130,6 +165,9 @@ export const api = {
   metrics: () => request<Metrics>("/api/metrics"),
   evals: () => request<{ runs: Record<string, EvalRun> }>("/api/evals"),
   health: () => request<Health>("/api/health"),
+  rules: () => request<RuleSet>("/api/rules"),
+  documentUrl: (id: string) => `/api/claims/${id}/document`,
+  policyUrl: (number: string) => `/api/policies/${encodeURIComponent(number)}`,
   uploadClaim: (file: File) => {
     const body = new FormData();
     body.append("file", file);

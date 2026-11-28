@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { Claim } from "../api";
 import { ClaimView } from "./ClaimDetail";
 
@@ -57,4 +57,23 @@ test("marks unverified fields and counts verified ones", () => {
 test("shows which personal data was redacted before calling the model", () => {
   renderClaim();
   expect(screen.getByText(/IBAN \(1\), PHONE \(1\)/)).toBeInTheDocument();
+});
+
+test("opens the original document and the policy in a dialog", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify({ detail: "Originálny dokument nie je uložený." }), { status: 404 }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  renderClaim();
+
+  fireEvent.click(screen.getByRole("button", { name: /Pôvodný dokument/ }));
+
+  expect(fetchMock).toHaveBeenCalledWith("/api/claims/abc123/document");
+  expect(await screen.findByText("Originálny dokument nie je uložený.")).toBeInTheDocument();
+  vi.unstubAllGlobals();
+});
+
+test("policy button is disabled when the policy number was not found", () => {
+  renderClaim();
+  expect(screen.getByRole("button", { name: /Poistná zmluva/ })).toBeDisabled();
 });

@@ -92,8 +92,6 @@ class ClaimSummary(BaseModel):
 # Pipeline results
 # ---------------------------------------------------------------------------
 
-REQUIRED_FIELDS = ("policy_number", "claimant_name", "incident_date", "damage_description")
-
 
 class FieldCheck(BaseModel):
     field: str
@@ -106,6 +104,7 @@ class RoutingDecision(BaseModel):
     route: Route
     reasons: list[str]
     needs_human_review: bool
+    rule: str | None = None  # name of the rule in routing_rules.toml that decided
 
 
 class LLMCallRecord(BaseModel):

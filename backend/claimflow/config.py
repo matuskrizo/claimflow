@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # Storage
     database_path: Path = Path("data/claimflow.db")
 
+    # Register of (fictional) insurance policies, one PDF per policy number.
+    policies_dir: Path = Path(__file__).resolve().parents[1] / "policies"
+
     # Evaluation reports shown on the "O aplikácii" page (backend/evals in the source tree).
     evals_dir: Path = Path(__file__).resolve().parents[1] / "evals"
 
@@ -41,9 +44,8 @@ class Settings(BaseSettings):
     api_key: SecretStr | None = None  # if set, clients must send X-API-Key
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8081"]
 
-    # Business rules used by deterministic routing
-    fast_track_limit_eur: float = 2000.0
-    senior_adjuster_threshold_eur: float = 20000.0
+    # Routing rules (business policy as data). Override to test a different rule set.
+    rules_path: Path = Path(__file__).resolve().parent / "routing_rules.toml"
 
 
 @lru_cache

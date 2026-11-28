@@ -59,6 +59,7 @@ def process_claim(pdf_path: str | None = None, pdf_base64: str | None = None) ->
         data, name = base64.b64decode(pdf_base64 or ""), "upload.pdf"
     result = _pipeline().process(data, name)
     _store().save(result)
+    _store().save_document(result.id, data)
     return result.model_dump(mode="json", exclude={"llm_calls"})
 
 

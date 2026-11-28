@@ -40,7 +40,7 @@ export default function App() {
             Metriky
           </button>
           <button aria-current={view === "about" ? "page" : undefined} onClick={() => setView("about")}>
-            O aplikácii
+            Ako to funguje
           </button>
         </nav>
         {view === "claims" ? (

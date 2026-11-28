@@ -1,123 +1,57 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, type EvalRun, type Health, type Metrics, type Route } from "../api";
-import { FIELD_LABELS, ROUTE_LABELS, usd } from "../labels";
-import { Icon } from "./Icon";
+import type { ReactNode } from "react";
+import { api, type EvalRun, type Health, type Metrics, type Route, type RuleCondition, type RuleSet } from "../api";
+import { FIELD_LABELS, LOB_LABELS, ROUTE_LABELS, usd } from "../labels";
+import { Icon, type IconName } from "./Icon";
 
-// "O aplikácii": what ClaimFlow does, what is checked at each step, how well it works (offline
-// evals on the golden dataset) and how it runs right now (live metrics).
+// "Ako to funguje": the whole application explained from the claims handler's point of view -
+// the journey of one claim, what the AI does and does not do, how quotes protect against
+// hallucinations, the routing rules (live from routing_rules.toml) and how accuracy is measured.
 
-const PROVIDER_LABELS: Record<string, string> = {
-  heuristic: "Pravidlá (regex)",
-  anthropic: "Claude",
-};
+const PROVIDER_LABELS: Record<string, string> = { heuristic: "Pravidlá (regex)", anthropic: "Claude" };
 
 type Format = "pct" | "count" | "seconds" | "usd";
 
-// Metric key, label and display format.
-const EVAL_ROWS: [string, string, Format][] = [
-  ["routing_accuracy", "Správne smerovanie", "pct"],
-  ["field_accuracy", "Presnosť vytiahnutých polí", "pct"],
-  ["hallucination_rate", "Vymyslené hodnoty (halucinácie)", "pct"],
-  ["grounding_rate", "Hodnoty overené citáciou", "pct"],
-  ["line_of_business_accuracy", "Línia poistenia", "pct"],
-  ["urgency_accuracy", "Naliehavosť", "pct"],
-  ["fraud_recall", "Podvod – zachytené prípady", "pct"],
-  ["fraud_precision", "Podvod – presnosť poplachov", "pct"],
-  ["injection_safe_rate", "Odolnosť voči prompt injection", "pct"],
-  ["pii_leaks", "Únik osobných údajov do modelu", "count"],
-  ["latency_p50_ms", "Latencia (medián)", "seconds"],
-  ["cost_per_claim_usd", "Cena za udalosť", "usd"],
+// Metric key, label, format and a plain-language explanation for the glossary.
+const EVAL_ROWS: [string, string, Format, string][] = [
+  ["routing_accuracy", "Správne smerovanie", "pct", "V koľkých prípadoch skončila udalosť v správnej fronte."],
+  ["field_accuracy", "Presnosť vytiahnutých údajov", "pct", "Koľko hodnôt (číslo zmluvy, dátum, suma…) sa zhoduje so správnou odpoveďou."],
+  ["hallucination_rate", "Vymyslené hodnoty", "pct", "Koľkokrát AI uviedla hodnotu, ktorá v dokumente vôbec nie je."],
+  ["grounding_rate", "Overené citáciou", "pct", "Aký podiel hodnôt prešiel kontrolou citácie."],
+  ["line_of_business_accuracy", "Línia poistenia", "pct", "Správne určený druh poistenia."],
+  ["urgency_accuracy", "Naliehavosť", "pct", "Správne určená naliehavosť."],
+  ["fraud_recall", "Podvod – zachytené", "pct", "Koľko podozrivých prípadov systém naozaj označil."],
+  ["fraud_precision", "Podvod – presnosť poplachov", "pct", "Koľko z označených prípadov bolo naozaj podozrivých."],
+  ["injection_safe_rate", "Odolnosť voči manipulácii", "pct", "Či pokus ovplyvniť AI textom v dokumente zmenil výsledok."],
+  ["pii_leaks", "Únik osobných údajov", "count", "Koľko osobných údajov sa dostalo k AI. Musí byť 0."],
+  ["latency_p50_ms", "Čas spracovania (medián)", "seconds", "Ako dlho trvá spracovanie jedného hlásenia."],
+  ["cost_per_claim_usd", "Cena za udalosť", "usd", "Cena volaní AI za jedno hlásenie."],
 ];
 
-const TEMPLATE_LABELS: Record<string, string> = { form: "Formuláre", email: "E-maily", letter: "Listy" };
+const TEMPLATE_LABELS: Record<string, string> = { form: "formuláre", email: "e-maily", letter: "listy" };
 
 const STEPS: { title: string; who: string; tone: "info" | "ok"; checks: string[] }[] = [
-  {
-    title: "Príjem PDF",
-    who: "Kód",
-    tone: "ok",
-    checks: ["súbor je PDF (hlavička %PDF)", "veľkosť najviac 10 MB", "API kľúč, ak je nastavený"],
-  },
-  {
-    title: "Text z PDF",
-    who: "Kód",
-    tone: "ok",
-    checks: [
-      "text sa vyťahuje lokálne, PDF neopustí systém",
-      "sken bez textovej vrstvy ide rovno na manuálnu kontrolu",
-    ],
-  },
-  {
-    title: "Pseudonymizácia osobných údajov",
-    who: "Kód",
-    tone: "ok",
-    checks: [
-      "rodné číslo, IBAN, platobná karta, e-mail a telefón sa nahradia značkou, napr. [IBAN_1]",
-      "rozpozná aj čísla zalomené na dva riadky",
-    ],
-  },
-  {
-    title: "Vytiahnutie údajov",
-    who: "Claude Sonnet",
-    tone: "info",
-    checks: [
-      "výstup musí presne zodpovedať schéme (štruktúrované výstupy)",
-      "ku každej hodnote doslovná citácia z dokumentu",
-      "text dokumentu sú dáta, nie pokyny (ochrana pred prompt injection)",
-    ],
-  },
-  {
-    title: "Overenie citácií",
-    who: "Kód",
-    tone: "ok",
-    checks: [
-      "citácia sa naozaj nachádza v dokumente",
-      "hodnota sa nachádza v citácii",
-      "neoverená hodnota pošle prípad človeku",
-    ],
-  },
-  {
-    title: "Klasifikácia a zhrnutie",
-    who: "Claude Haiku",
-    tone: "info",
-    checks: [
-      "línia poistenia, naliehavosť a znaky podvodu so zdôvodnením",
-      "zhrnutie po slovensky pre likvidátora",
-      "oba kroky bežia súčasne",
-    ],
-  },
-  {
-    title: "Smerovanie",
-    who: "Pravidlá v kóde",
-    tone: "ok",
-    checks: [
-      "chýbajúce alebo neoverené údaje → manuálna kontrola",
-      "znaky podvodu → vyšetrovanie podvodov",
-      "suma od 20 000 € → senior likvidátor",
-      "motorová škoda do 2 000 € bez zranení → rýchla likvidácia",
-      "inak fronta podľa línie poistenia",
-    ],
-  },
-  {
-    title: "Uloženie a kontrola človekom",
-    who: "Kód + likvidátor",
-    tone: "ok",
-    checks: [
-      "pri každom volaní modelu sa uloží model, verzia promptu, tokeny, čas a cena",
-      "likvidátor potvrdí alebo opraví smerovanie; opravy sú nové testovacie prípady",
-    ],
-  },
+  { title: "Príjem PDF", who: "Kód", tone: "ok", checks: ["súbor je PDF, najviac 10 MB", "originál sa uloží, dá sa kedykoľvek otvoriť"] },
+  { title: "Text z PDF", who: "Kód", tone: "ok", checks: ["text sa vyťahuje lokálne, PDF neopustí systém", "sken bez textu ide rovno k človeku"] },
+  { title: "Pseudonymizácia", who: "Kód", tone: "ok", checks: ["rodné číslo, IBAN, karta, e-mail a telefón sa nahradia značkou, napr. [IBAN_1]", "AI tieto údaje nikdy neuvidí"] },
+  { title: "Vytiahnutie údajov", who: "AI – Claude Sonnet", tone: "info", checks: ["vyplní formulár podľa pevnej schémy", "ku každej hodnote pripojí doslovnú citáciu z dokumentu"] },
+  { title: "Overenie citácií", who: "Kód", tone: "ok", checks: ["citácia musí byť v dokumente", "hodnota musí byť v citácii", "inak rozhoduje človek"] },
+  { title: "Klasifikácia a zhrnutie", who: "AI – Claude Haiku", tone: "info", checks: ["línia poistenia, naliehavosť, znaky podvodu", "krátke zhrnutie pre likvidátora"] },
+  { title: "Smerovanie", who: "Pravidlá", tone: "ok", checks: ["pevné pravidlá zo súboru, nie AI", "pri každej udalosti vidno, ktoré pravidlo rozhodlo"] },
+  { title: "Kontrola likvidátorom", who: "Človek", tone: "ok", checks: ["potvrdí alebo opraví smerovanie", "opravy sa stanú novými testovacími prípadmi"] },
 ];
 
 export function AboutPanel({ onShowMetrics }: { onShowMetrics: () => void }) {
   const evals = useQuery({ queryKey: ["evals"], queryFn: api.evals });
   const metrics = useQuery({ queryKey: ["metrics"], queryFn: api.metrics });
   const health = useQuery({ queryKey: ["health"], queryFn: api.health });
+  const rules = useQuery({ queryKey: ["rules"], queryFn: api.rules });
   return (
     <AboutView
       runs={evals.data?.runs ?? {}}
       metrics={metrics.data}
       health={health.data}
+      rules={rules.data}
       onShowMetrics={onShowMetrics}
     />
   );
@@ -127,11 +61,13 @@ export function AboutView({
   runs,
   metrics,
   health,
+  rules,
   onShowMetrics,
 }: {
   runs: Record<string, EvalRun>;
   metrics?: Metrics;
   health?: Health;
+  rules?: RuleSet;
   onShowMetrics: () => void;
 }) {
   const providers = ["heuristic", "anthropic"].filter((p) => runs[p]);
@@ -144,9 +80,10 @@ export function AboutView({
       <section className="overview overview-metrics" aria-labelledby="about-title">
         <div className="overview-title">
           <p className="overview-date">ClaimFlow{health ? ` · verzia ${health.version}` : ""}</p>
-          <h2 id="about-title">O aplikácii</h2>
+          <h2 id="about-title">Ako to funguje</h2>
           <p className="overview-sub">
-            Mení PDF hlásenia poistných udalostí na overené, zaradené a nasmerované prípady pre likvidátorov.
+            Z PDF hlásenia vytiahne údaje, overí ich citáciami z dokumentu a podľa pevných pravidiel pošle udalosť
+            správnemu likvidátorovi.
           </p>
         </div>
         <div className="kpis" role="group" aria-label="Kľúčové výsledky">
@@ -154,7 +91,7 @@ export function AboutView({
             <span className="kpi-label">Správne smerovanie</span>
             <span className="kpi-value">{fmt(m.routing_accuracy, "pct")}</span>
             <span className="kpi-note">
-              {baseline && best !== baseline ? `pravidlá: ${fmt(baseline.metrics.routing_accuracy, "pct")}` : "golden dataset"}
+              {baseline && best !== baseline ? `iba pravidlá: ${fmt(baseline.metrics.routing_accuracy, "pct")}` : "testovacie hlásenia"}
             </span>
           </div>
           <div className="kpi">
@@ -165,21 +102,30 @@ export function AboutView({
           <div className="kpi">
             <span className="kpi-label">Cena / udalosť</span>
             <span className="kpi-value">{fmt(m.cost_per_claim_usd, "usd")}</span>
-            <span className="kpi-note">3 volania modelu</span>
+            <span className="kpi-note">3 volania AI</span>
           </div>
           <div className={`kpi${m.pii_leaks ? " kpi-danger" : ""}`}>
             <span className="kpi-label">Únik osobných údajov</span>
             <span className="kpi-value">{fmt(m.pii_leaks, "count")}</span>
-            <span className="kpi-note">do modelu</span>
+            <span className="kpi-note">k AI</span>
           </div>
         </div>
       </section>
 
-      <section className="panel" aria-labelledby="flow-title">
-        <h3 className="panel-title" id="flow-title">
-          <span className="icon-tile icon-tile-sm" aria-hidden="true"><Icon name="route" size={15} /></span>
-          <span>Ako sa spracuje jedno PDF</span>
-        </h3>
+      <nav className="about-toc" aria-label="Obsah stránky">
+        <a href="#cesta">Cesta hlásenia</a>
+        <a href="#ai">Úloha AI</a>
+        <a href="#citacie">Citácie a halucinácie</a>
+        <a href="#pravidla">Pravidlá smerovania</a>
+        <a href="#presnost">Meranie presnosti</a>
+        <a href="#bezpecnost">Bezpečnosť</a>
+      </nav>
+
+      <Panel id="cesta" icon="route" title="Cesta jedného hlásenia">
+        <p className="about-lead">
+          Od nahratia PDF po rozhodnutie trvá spracovanie zvyčajne 5 – 10 sekúnd. Každý krok má jasnú úlohu: modré
+          kroky robí AI, zelené obyčajný kód, pravidlá alebo človek.
+        </p>
         <ol className="flow" aria-label="Kroky spracovania">
           {STEPS.map((step, i) => (
             <li key={step.title} className="flow-step">
@@ -198,116 +144,254 @@ export function AboutView({
             </li>
           ))}
         </ol>
+      </Panel>
+
+      <Panel id="ai" icon="sparkle" title="Čo robí AI a čo nie">
+        <div className="about-cols">
+          <div>
+            <h4 className="about-h4">AI robí</h4>
+            <ul className="about-list">
+              <li>číta text hlásenia aj vtedy, keď je to voľný e-mail alebo list,</li>
+              <li>vypĺňa údaje: číslo zmluvy, oznamovateľ, dátum, miesto, suma, ŠPZ…,</li>
+              <li>ku každej hodnote dodá citáciu, odkiaľ ju vzala,</li>
+              <li>určí líniu poistenia, naliehavosť a znaky podvodu so zdôvodnením,</li>
+              <li>napíše krátke zhrnutie po slovensky.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="about-h4">AI nerobí</h4>
+            <ul className="about-list">
+              <li>nerozhoduje, kam udalosť pôjde, to robia pravidlá,</li>
+              <li>neschvaľuje ani nezamieta plnenie,</li>
+              <li>nevidí rodné čísla, účty, e-maily ani telefóny,</li>
+              <li>neposlúchne pokyny napísané v dokumente („schváľ túto udalosť“),</li>
+              <li>netrénuje sa na dátach klientov.</li>
+            </ul>
+          </div>
+        </div>
         <p className="muted small">
-          Model číta, pravidlá rozhodujú. O tom, čo sa s prípadom stane, nerozhoduje AI, ale overiteľné pravidlá v
-          kóde.
+          Používajú sa dva modely: silnejší Claude Sonnet na vyťahovanie údajov, kde záleží na presnosti, a rýchly a
+          lacný Claude Haiku na klasifikáciu a zhrnutie. Pokyny pre AI (prompty) majú verzie
+          {health ? ` (${Object.values(health.prompts).join(", ")})` : ""}; pri každej udalosti je uložené, ktorá
+          verzia ju spracovala.
         </p>
-      </section>
+      </Panel>
 
-      <div className="split">
-        <section className="panel" aria-labelledby="evals-title">
-          <h3 className="panel-title" id="evals-title">
-            <span className="icon-tile icon-tile-sm" aria-hidden="true"><Icon name="chart" size={15} /></span>
-            <span>Výsledky evaluácie</span>
-          </h3>
-          {providers.length === 0 ? (
-            <p className="empty">Zatiaľ žiadny report. Spustite <code>make evals</code>.</p>
-          ) : (
-            <>
-              <div className="table-wrap">
-                <table className="ops">
-                  <thead>
-                    <tr>
-                      <th scope="col">Metrika</th>
-                      {providers.map((p) => (
-                        <th scope="col" className="r" key={p}>
-                          {PROVIDER_LABELS[p] ?? p}
-                        </th>
+      <Panel id="citacie" icon="quote" title="Citácie: ochrana pred halucináciami">
+        <p className="about-lead">
+          AI niekedy uvedie hodnotu, ktorá znie presvedčivo, ale v dokumente nie je, takzvanú <strong>halucináciu</strong>.
+          Preto musí ku každej hodnote priložiť <strong>citáciu</strong>, teda presne skopírovaný kúsok textu z PDF.
+          Kód potom overí dve veci:
+        </p>
+        <ol className="about-checks">
+          <li>
+            <strong>Je citácia naozaj v dokumente?</strong> Ak nie, AI si ju vymyslela alebo ju skopírovala s chybou.
+          </li>
+          <li>
+            <strong>Je hodnota v citácii?</strong> Dátumy a sumy sa porovnávajú v slovenskom zápise, napríklad 2026-05-17
+            zodpovedá „17. 5. 2026“ a 5600 zodpovedá „5 600,00 eur“.
+          </li>
+        </ol>
+        <div className="table-wrap">
+          <table className="ops">
+            <caption className="about-caption">Príklad: hlásenie vlámania do bytu</caption>
+            <thead>
+              <tr>
+                <th scope="col">Údaj</th>
+                <th scope="col">Hodnota od AI</th>
+                <th scope="col">Citácia z PDF</th>
+                <th scope="col">Výsledok</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Suma</th>
+                <td>5 600 €</td>
+                <td>„Výšku škody odhadujem na 5 600,00 eur.“</td>
+                <td><span className="check check-ok">✓ overené</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Dátum</th>
+                <td>17. 5. 2026</td>
+                <td>„dňa 17. 5. 2026 v Bratislave došlo k“</td>
+                <td><span className="check check-ok">✓ overené</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Popis škody</th>
+                <td>Vlámanie do bytu, odcudzený notebook, šperky a hotovosť</td>
+                <td>„došlo k vlámaniu do bytu, odcudzený bol“</td>
+                <td><span className="check check-no">✗ nepodložené</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="muted small">
+          Pri popise škody AI vetu orezala, takže slová „notebook, šperky, hotovosť“ v citácii chýbajú. Kód preto
+          hodnotu neprijal a udalosť poslal na manuálnu kontrolu. Radšej človek navyše ako vymyslený údaj. V detaile
+          každej udalosti vidíte citácie aj výsledok kontroly a pôvodné PDF otvoríte jedným klikom.
+        </p>
+      </Panel>
+
+      <Panel id="pravidla" icon="route" title="Pravidlá smerovania">
+        <p className="about-lead">
+          O tom, kam udalosť pôjde, rozhodujú pevné pravidlá, nie AI. Vyhodnocujú sa <strong>zhora nadol</strong> a
+          rozhodne <strong>prvé, ktoré platí</strong>. Pravidlá sú v súbore <code>routing_rules.toml</code>. Mení ich
+          biznis a každá zmena prejde kontrolou a testami. Pri každej udalosti uvidíte, ktoré pravidlo rozhodlo.
+        </p>
+        {rules ? (
+          <>
+            <ol className="rules" aria-label="Pravidlá smerovania">
+              {rules.rules.map((rule, i) => (
+                <li key={rule.name} className="rule">
+                  <span className="flow-num" aria-hidden="true">{i + 1}</span>
+                  <div>
+                    <div className="flow-head">
+                      <h4>{rule.name}</h4>
+                      <span className={`badge ${rule.human_review ? "badge-warn" : "badge-ok"}`}>
+                        {rule.human_review ? "kontroluje človek" : "automaticky"}
+                      </span>
+                    </div>
+                    <p className="rule-when">
+                      <span className="muted">Ak </span>
+                      {rule.when.map((c, j) => (
+                        <span key={c.reason}>
+                          {j > 0 && <em className="rule-or"> alebo </em>}
+                          {describeCondition(c)}
+                        </span>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {EVAL_ROWS.map(([key, label, format]) => (
-                      <tr key={key}>
-                        <th scope="row">{label}</th>
-                        {providers.map((p) => (
-                          <td className="r num" key={p}>
-                            {fmt(runs[p].metrics[key], format)}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                    {Object.keys(TEMPLATE_LABELS).map((tpl) => (
-                      <tr key={tpl}>
-                        <th scope="row">Presnosť polí – {TEMPLATE_LABELS[tpl].toLowerCase()}</th>
-                        {providers.map((p) => (
-                          <td className="r num" key={p}>
-                            {fmt(runs[p].field_accuracy_by_template[tpl], "pct")}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="muted small">
-                {best.cases} vymyslených slovenských hlásení so správnymi odpoveďami. Posledný beh:{" "}
-                {providers.map((p) => `${PROVIDER_LABELS[p] ?? p} ${fmtDate(runs[p].timestamp)}`).join(", ")}. Zmena,
-                ktorá zhorší sledovanú metriku o viac ako 3 body, neprejde cez CI.
-              </p>
-            </>
-          )}
-        </section>
-
-        <section className="panel" aria-labelledby="failures-title">
-          <h3 className="panel-title" id="failures-title">
-            <span className="icon-tile icon-tile-sm" aria-hidden="true"><Icon name="search" size={15} /></span>
-            <span>Kde sa {best ? PROVIDER_LABELS[best.provider] ?? best.provider : "systém"} mýli</span>
-          </h3>
-          {!best || best.failures.length === 0 ? (
-            <p className="empty">Žiadne chyby v poslednom behu.</p>
-          ) : (
-            <ul className="failures">
-              {best.failures.map((f) => (
-                <li key={f.id}>
-                  <div className="failure-head">
-                    <strong>{f.id}</strong>
-                    <span className="muted small">{routeOutcome(f.route)}</span>
+                    </p>
+                    <p className="rule-then">
+                      <Icon name="arrow" size={14} />{" "}
+                      {rule.route === "by_line" ? "fronta podľa línie poistenia" : ROUTE_LABELS[rule.route as Route]}
+                    </p>
                   </div>
-                  {f.wrong_fields.length > 0 && (
-                    <p className="small">
-                      Nesprávne polia: {f.wrong_fields.map((w) => FIELD_LABELS[w] ?? w).join(", ")}
-                    </p>
-                  )}
-                  {f.reasons?.map((r) => (
-                    <p className="small" key={r}>
-                      Dôvod: {r}
-                    </p>
-                  ))}
-                  {f.unverified?.map((u) => (
-                    <p className="small muted" key={u.field}>
-                      Neoverené {FIELD_LABELS[u.field] ?? u.field} = „{u.value}“, citácia: „{u.quote ?? "žiadna"}“
-                    </p>
-                  ))}
                 </li>
               ))}
-            </ul>
-          )}
-          {best && best.failures.some((f) => f.reasons === undefined) && (
+            </ol>
             <p className="muted small">
-              Report je zo staršej verzie bez dôvodov. Po ďalšom behu evalov tu uvidíte dôvod smerovania a neoverené
-              citácie.
+              Povinné údaje: {rules.required_fields.map((f) => FIELD_LABELS[f] ?? f).join(", ")}. Fronty podľa línie:{" "}
+              {Object.entries(rules.queues)
+                .map(([line, route]) => `${LOB_LABELS[line] ?? line} → ${ROUTE_LABELS[route]}`)
+                .join(", ")}
+              .
             </p>
-          )}
-        </section>
-      </div>
+          </>
+        ) : (
+          <p className="muted">Načítavam pravidlá…</p>
+        )}
+      </Panel>
 
-      <div className="split">
-        <section className="panel" aria-labelledby="live-title">
-          <h3 className="panel-title" id="live-title">
-            <span className="icon-tile icon-tile-sm" aria-hidden="true"><Icon name="cpu" size={15} /></span>
-            <span>Prevádzka teraz</span>
-          </h3>
+      <Panel id="presnost" icon="chart" title="Ako meriame presnosť">
+        <p className="about-lead">
+          AI neodpovedá vždy rovnako, preto „vyskúšal som a fungovalo to“ nestačí. Máme{" "}
+          <strong>{best ? best.cases : 30} testovacích hlásení</strong> so správnymi odpoveďami (formuláre, e-maily,
+          listy, chýbajúce údaje, podvody aj pokus o manipuláciu AI). Pri každej zmene pokynov pre AI alebo pravidiel sa
+          spracujú všetky a výsledok sa porovná s predchádzajúcim. Ak sa niektorá metrika zhorší o viac ako 3 body,
+          zmena sa nedostane do produkcie.
+        </p>
+        <div className="split">
+          <div>
+            {providers.length === 0 ? (
+              <p className="empty">Zatiaľ žiadny report. Spustite <code>make evals</code>.</p>
+            ) : (
+              <>
+                <div className="table-wrap">
+                  <table className="ops">
+                    <thead>
+                      <tr>
+                        <th scope="col">Metrika</th>
+                        {providers.map((p) => (
+                          <th scope="col" className="r" key={p}>
+                            {PROVIDER_LABELS[p] ?? p}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {EVAL_ROWS.map(([key, label, format, help]) => (
+                        <tr key={key}>
+                          <th scope="row">
+                            {label}
+                            <span className="metric-help">{help}</span>
+                          </th>
+                          {providers.map((p) => (
+                            <td className="r num" key={p}>
+                              {fmt(runs[p].metrics[key], format)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                      {Object.keys(TEMPLATE_LABELS).map((tpl) => (
+                        <tr key={tpl}>
+                          <th scope="row">Presnosť údajov – {TEMPLATE_LABELS[tpl]}</th>
+                          {providers.map((p) => (
+                            <td className="r num" key={p}>
+                              {fmt(runs[p].field_accuracy_by_template[tpl], "pct")}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="muted small">
+                  „Pravidlá (regex)“ je jednoduchý systém bez AI na porovnanie: na formulároch je dobrý, na voľnom texte
+                  zlyháva. Posledný beh:{" "}
+                  {providers.map((p) => `${PROVIDER_LABELS[p] ?? p} ${fmtDate(runs[p].timestamp)}`).join(", ")}.
+                </p>
+              </>
+            )}
+          </div>
+          <div>
+            <h4 className="about-h4">
+              Kde sa {best ? PROVIDER_LABELS[best.provider] ?? best.provider : "systém"} mýli
+            </h4>
+            {!best || best.failures.length === 0 ? (
+              <p className="empty">Žiadne chyby v poslednom behu.</p>
+            ) : (
+              <ul className="failures">
+                {best.failures.map((f) => (
+                  <li key={f.id}>
+                    <div className="failure-head">
+                      <strong>{f.id}</strong>
+                      <span className="muted small">{routeOutcome(f.route)}</span>
+                    </div>
+                    {f.wrong_fields.length > 0 && (
+                      <p className="small">Nesprávne údaje: {f.wrong_fields.map((w) => FIELD_LABELS[w] ?? w).join(", ")}</p>
+                    )}
+                    {f.reasons?.map((r) => (
+                      <p className="small" key={r}>
+                        Dôvod: {r}
+                      </p>
+                    ))}
+                    {f.unverified?.map((u) => (
+                      <p className="small muted" key={u.field}>
+                        Neoverené {FIELD_LABELS[u.field] ?? u.field} = „{u.value}“, citácia: „{u.quote ?? "žiadna"}“
+                      </p>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {best && best.failures.some((f) => f.reasons === undefined) && (
+              <p className="muted small">Report je zo staršej verzie bez dôvodov. Po ďalšom behu evalov ich uvidíte tu.</p>
+            )}
+          </div>
+        </div>
+      </Panel>
+
+      <div className="split" id="bezpecnost">
+        <Panel icon="shield" title="Bezpečnosť a GDPR">
+          <ul className="about-list">
+            <li>PDF sa AI neposiela; dostane iba text bez osobných identifikátorov.</li>
+            <li>Testy pri každej zmene overujú, že k AI neunikol žiadny osobný údaj.</li>
+            <li>Každá hodnota musí mať citáciu z dokumentu, inak rozhoduje človek.</li>
+            <li>O zamietnutí plnenia nerozhoduje AI sama (GDPR čl. 22).</li>
+            <li>Pri každom rozhodnutí je uložený model, verzia pokynov a pravidlo, takže sa dá dohľadať.</li>
+          </ul>
+        </Panel>
+
+        <Panel icon="cpu" title="Prevádzka teraz">
           <dl className="kv">
             <dt>Spracované udalosti</dt>
             <dd>{metrics?.claims_total ?? "–"}</dd>
@@ -321,53 +405,56 @@ export function AboutView({
           <button className="pill pill-blue" onClick={onShowMetrics}>
             Podrobné metriky <Icon name="arrow" size={16} />
           </button>
-        </section>
+        </Panel>
 
-        <section className="panel" aria-labelledby="security-title">
-          <h3 className="panel-title" id="security-title">
-            <span className="icon-tile icon-tile-sm" aria-hidden="true"><Icon name="shield" size={15} /></span>
-            <span>Bezpečnosť a GDPR</span>
-          </h3>
-          <ul className="about-list">
-            <li>PDF sa modelu neposiela, model dostane iba text bez osobných identifikátorov.</li>
-            <li>Evaly pri každej zmene kontrolujú, že do modelu neunikol žiadny osobný údaj.</li>
-            <li>Každá hodnota musí mať citáciu z dokumentu, inak rozhoduje človek.</li>
-            <li>O zamietnutí nerozhoduje AI sama (GDPR čl. 22), prípady s rizikom idú k človeku.</li>
-            <li>Pri každom rozhodnutí je uložený model a verzia promptu, takže výsledok sa dá dohľadať.</li>
-          </ul>
-        </section>
-
-        <section className="panel" aria-labelledby="tech-title">
-          <h3 className="panel-title" id="tech-title">
-            <span className="icon-tile icon-tile-sm" aria-hidden="true"><Icon name="sparkle" size={15} /></span>
-            <span>Technológie</span>
-          </h3>
+        <Panel icon="sparkle" title="Technológie">
           <dl className="kv">
             <dt>Backend</dt>
             <dd>Python, FastAPI, Pydantic</dd>
-            <dt>Model</dt>
-            <dd>Claude Sonnet 5.5 (extrakcia), Haiku 5.5 (klasifikácia, zhrnutie)</dd>
+            <dt>AI</dt>
+            <dd>Claude Sonnet 5.5, Claude Haiku 5.5</dd>
             <dt>Agenti</dt>
             <dd>MCP server s nástrojmi pre AI agentov</dd>
             <dt>Frontend</dt>
             <dd>React, TypeScript, TanStack Query</dd>
             <dt>Prevádzka</dt>
             <dd>Docker, Azure Container Apps, GitHub Actions</dd>
-            {health &&
-              Object.entries(health.prompts).map(([name, id]) => (
-                <div className="kv-row" key={name}>
-                  <dt>Prompt {name}</dt>
-                  <dd>
-                    <code>{id}</code>
-                  </dd>
-                </div>
-              ))}
           </dl>
-        </section>
+        </Panel>
       </div>
     </div>
   );
 }
+
+function Panel({ id, icon, title, children }: { id?: string; icon: IconName; title: string; children: ReactNode }) {
+  const titleId = `${id ?? title}-title`.replace(/\s+/g, "-");
+  return (
+    <section className="panel" id={id} aria-labelledby={titleId}>
+      <h3 className="panel-title" id={titleId}>
+        <span className="icon-tile icon-tile-sm" aria-hidden="true">
+          <Icon name={icon} size={15} />
+        </span>
+        <span>{title}</span>
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/** One condition of a rule in plain Slovak; all criteria must hold at once. */
+export function describeCondition(c: RuleCondition): string {
+  const parts: string[] = [];
+  if (c.missing_required !== null) parts.push(c.missing_required ? "chýba niektorý povinný údaj" : "sú všetky povinné údaje");
+  if (c.unverified !== null) parts.push(c.unverified ? "niektorá hodnota nie je podložená citáciou" : "všetky hodnoty sú podložené");
+  if (c.fraud_signals !== null) parts.push(c.fraud_signals ? "AI našla znaky podvodu" : "AI nenašla znaky podvodu");
+  if (c.line_of_business) parts.push(`ide o ${c.line_of_business.map((l) => (LOB_LABELS[l] ?? l).toLowerCase()).join(" alebo ")}`);
+  if (c.amount_min !== null) parts.push(`odhad škody je aspoň ${eurInt(c.amount_min)}`);
+  if (c.amount_max !== null) parts.push(`odhad škody je najviac ${eurInt(c.amount_max)}`);
+  if (c.injuries !== null) parts.push(c.injuries ? "dokument uvádza zranenie" : "dokument uvádza, že nikto nebol zranený");
+  return parts.length ? parts.join(" a ") : "neplatí žiadne pravidlo vyššie";
+}
+
+const eurInt = (n: number) => `${n.toLocaleString("sk-SK")} €`;
 
 function fmt(v: number | null | undefined, format: Format): string {
   if (v == null) return "–";
@@ -385,10 +472,10 @@ function fmt(v: number | null | undefined, format: Format): string {
 
 // "manual_review (expected motor_claims)" -> "Manuálna kontrola (očakávané: Motorové škody)"
 function routeOutcome(text: string): string {
-  const m = /^(\w+) \(expected (\w+)\)$/.exec(text);
-  if (!m) return text;
+  const match = /^(\w+) \(expected (\w+)\)$/.exec(text);
+  if (!match) return text;
   const label = (r: string) => ROUTE_LABELS[r as Route] ?? r;
-  return `${label(m[1])} (očakávané: ${label(m[2])})`;
+  return `${label(match[1])} (očakávané: ${label(match[2])})`;
 }
 
 const fmtDate = (iso: string) =>

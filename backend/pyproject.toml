@@ -35,6 +35,7 @@ build-backend = "setuptools.build_meta"
 include = ["claimflow*"]
 
 [tool.setuptools.package-data]
+"claimflow" = ["*.toml"]
 "claimflow.prompts" = ["*.md"]
 
 [tool.pytest.ini_options]

@@ -1,0 +1,88 @@
+# Pravidlá smerovania poistných udalostí
+#
+# Tento súbor rozhoduje, kam pôjde každá udalosť. Nerozhoduje o tom AI. Model iba prečíta
+# dokument a dodá údaje; pravidlá nižšie z nich určia trasu. Zmena pravidla nevyžaduje zmenu kódu,
+# ale prejde code review a testami ako každá iná zmena.
+#
+# Ako sa pravidlá vyhodnocujú:
+#   1. Zhora nadol. Prvé pravidlo, ktoré platí, rozhodne a ďalšie sa už nevyhodnocujú.
+#   2. Pravidlo platí, ak platí aspoň jedna jeho podmienka [[rules.when]].
+#      Všetky kritériá v jednej podmienke musia platiť naraz.
+#   3. Podmienka bez kritérií platí vždy. Posledné pravidlo musí byť také, aby mala trasu každá
+#      udalosť.
+#   4. Text `reason` sa zobrazí likvidátorovi ako dôvod. Zástupné značky:
+#      {missing} chýbajúce údaje, {unverified} nepodložené údaje, {fraud_signals} znaky podvodu,
+#      {amount} odhad škody, {line} línia poistenia, {amount_min} / {amount_max} hodnoty kritérií.
+#
+# Dostupné kritériá:
+#   missing_required = true        chýba niektorý z povinných údajov (required_fields)
+#   unverified = true              niektorá hodnota nie je podložená citáciou z dokumentu
+#   fraud_signals = true           model našiel v dokumente znaky podvodu
+#   amount_min = 20000             odhad škody je aspoň 20 000 €
+#   amount_max = 2000              odhad škody je najviac 2 000 €
+#   line_of_business = ["motor"]   línia poistenia: motor, property, liability, travel, health
+#   injuries = false               dokument výslovne uvádza, že nikto nebol zranený
+#
+# Trasy: fast_track, motor_claims, property_claims, liability_claims, travel_claims,
+#        health_claims, senior_adjuster, special_investigation, manual_review,
+#        by_line (fronta podľa línie poistenia, pozri [queues])
+
+required_fields = ["policy_number", "claimant_name", "incident_date", "damage_description"]
+
+[[rules]]
+name = "Neúplné alebo nepodložené údaje"
+route = "manual_review"
+human_review = true
+
+  [[rules.when]]
+  missing_required = true
+  reason = "Chýbajú povinné údaje: {missing}."
+
+  [[rules.when]]
+  unverified = true
+  reason = "Hodnoty nie sú podložené citáciou z dokumentu: {unverified}."
+
+[[rules]]
+name = "Podozrenie z podvodu"
+route = "special_investigation"
+human_review = true
+
+  [[rules.when]]
+  fraud_signals = true
+  reason = "Znaky podvodu: {fraud_signals}"
+
+[[rules]]
+name = "Vysoká suma"
+route = "senior_adjuster"
+human_review = true
+
+  [[rules.when]]
+  amount_min = 20000
+  reason = "Vysoká suma ({amount} ≥ {amount_min})."
+
+[[rules]]
+name = "Rýchla likvidácia"
+route = "fast_track"
+human_review = false
+
+  [[rules.when]]
+  line_of_business = ["motor"]
+  amount_max = 2000
+  injuries = false
+  reason = "Motorová škoda bez zranení do {amount_max}."
+
+[[rules]]
+name = "Štandardná fronta"
+route = "by_line"
+human_review = false
+
+  [[rules.when]]
+  reason = "Štandardná udalosť – {line}."
+
+# Fronta likvidátorov pre každú líniu poistenia (pre route = "by_line").
+[queues]
+motor = "motor_claims"
+property = "property_claims"
+liability = "liability_claims"
+travel = "travel_claims"
+health = "health_claims"

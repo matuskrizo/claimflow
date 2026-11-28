@@ -52,3 +52,37 @@ test("lists every pipeline step with what it checks", () => {
   expect(steps.map((s) => s.textContent)).toContain("Overenie citácií");
   expect(screen.getByText(/Zatiaľ žiadny report/)).toBeInTheDocument();
 });
+
+test("explains each routing rule in plain Slovak", () => {
+  const rules = {
+    required_fields: ["policy_number"],
+    queues: { motor: "motor_claims" as const },
+    rules: [
+      {
+        name: "Rýchla likvidácia",
+        route: "fast_track" as const,
+        human_review: false,
+        when: [
+          {
+            reason: "r",
+            missing_required: null,
+            unverified: null,
+            fraud_signals: null,
+            amount_min: null,
+            amount_max: 2000,
+            line_of_business: ["motor"],
+            injuries: false,
+          },
+        ],
+      },
+    ],
+  };
+  render(<AboutView runs={{}} rules={rules} onShowMetrics={() => {}} />);
+
+  const rule = within(screen.getByRole("list", { name: "Pravidlá smerovania" })).getByRole("listitem");
+  expect(rule).toHaveTextContent(
+    "Ak ide o motorové vozidlá a odhad škody je najviac 2 000 € a dokument uvádza, že nikto nebol zranený",
+  );
+  expect(rule).toHaveTextContent("Rýchla likvidácia");
+  expect(rule).toHaveTextContent("automaticky");
+});

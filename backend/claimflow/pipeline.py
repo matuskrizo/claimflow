@@ -26,6 +26,7 @@ from .llm.base import LLMClient, LLMError, T
 from .pdf_text import PdfTextError, extract_text
 from .pii import redact
 from .routing import decide_route
+from .rules import load_rules
 from .schemas import (
     ClaimClassification,
     ClaimExtraction,
@@ -62,6 +63,7 @@ class ClaimPipeline:
         self.llm = llm
         self.settings = settings
         self.on_llm_request = on_llm_request
+        self.rules = load_rules(settings.rules_path)
 
     # -- one LLM step ------------------------------------------------------------------------
 
@@ -165,8 +167,7 @@ class ClaimPipeline:
             extraction,
             classification,
             checks,
-            fast_track_limit=s.fast_track_limit_eur,
-            senior_threshold=s.senior_adjuster_threshold_eur,
+            rules=self.rules,
         )
 
         return ClaimResult(

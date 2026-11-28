@@ -6,26 +6,43 @@ GET  /api/claims/{id}          full result incl. evidence and LLM call telemetry
 POST /api/claims/{id}/review   human decision + corrections (feeds the golden dataset)
 GET  /api/metrics              cost, latency, error and human-review rates
 GET  /api/evals                latest offline evaluation report per provider
+GET  /api/rules                routing rules (routing_rules.toml) in evaluation order
+GET  /api/claims/{id}/document original PDF, shown inline
+GET  /api/policies/{number}    policy document from the register, shown inline
 GET  /api/health               liveness / configuration check
 """
 
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from . import __version__, prompts
 from .config import Settings, get_settings
 from .llm import build_llm
 from .logging_setup import configure_logging
 from .pipeline import ClaimPipeline
+from .rules import load_rules
 from .schemas import ClaimResult, ClaimReview
 from .storage import ClaimStore
+
+_POLICY_NUMBER = re.compile(r"^\d{6,12}$")
+
+
+def _inline_pdf(path, filename: str) -> FileResponse:
+    # Generic file name: never echo user input into a response header.
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )
 
 
 def create_app(
@@ -83,6 +100,7 @@ def create_app(
             request.app.state.pipeline.process, data, file.filename or "upload.pdf"
         )
         store_of(request).save(result)
+        store_of(request).save_document(result.id, data)
         return result
 
     @app.get("/api/claims", dependencies=[Depends(require_api_key)])
@@ -114,6 +132,32 @@ def create_app(
     @app.get("/api/metrics", dependencies=[Depends(require_api_key)])
     def metrics(request: Request) -> dict:
         return store_of(request).metrics()
+
+    @app.get(
+        "/api/claims/{claim_id}/document",
+        response_class=FileResponse,
+        dependencies=[Depends(require_api_key)],
+    )
+    def claim_document(claim_id: str, request: Request) -> FileResponse:
+        path = store_of(request).document_path(claim_id)
+        if path is None:
+            raise HTTPException(404, "Originálny dokument nie je uložený.")
+        return _inline_pdf(path, f"udalost-{claim_id}.pdf")
+
+    @app.get(
+        "/api/policies/{number}",
+        response_class=FileResponse,
+        dependencies=[Depends(require_api_key)],
+    )
+    def policy_document(number: str) -> FileResponse:
+        path = settings.policies_dir / f"{number}.pdf"
+        if not _POLICY_NUMBER.match(number) or not path.is_file():
+            raise HTTPException(404, "Poistná zmluva sa v registri nenašla.")
+        return _inline_pdf(path, f"zmluva-{number}.pdf")
+
+    @app.get("/api/rules", dependencies=[Depends(require_api_key)])
+    def rules() -> dict:
+        return load_rules(settings.rules_path).model_dump(mode="json")
 
     @app.get("/api/evals", dependencies=[Depends(require_api_key)])
     def evals() -> dict:

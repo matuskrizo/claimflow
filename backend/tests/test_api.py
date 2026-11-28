@@ -113,3 +113,47 @@ def test_upload_errors_are_slovak(client):
     # The UI shows `detail` to the claims handler.
     assert upload(client, b"not a pdf").json()["detail"] == "Podporované sú iba súbory PDF."
     assert client.get("/api/claims/nope").json()["detail"] == "Udalosť sa nenašla."
+
+
+def test_rules_endpoint_lists_rules_in_order(client):
+    rules = client.get("/api/rules").json()
+
+    assert [r["name"] for r in rules["rules"]][:2] == [
+        "Neúplné alebo nepodložené údaje",
+        "Podozrenie z podvodu",
+    ]
+    assert rules["rules"][-1]["route"] == "by_line"
+
+
+def test_original_pdf_is_stored_and_served_inline(client, form_pdf):
+    claim_id = upload(client, form_pdf).json()["id"]
+
+    res = client.get(f"/api/claims/{claim_id}/document")
+
+    assert res.status_code == 200
+    assert res.headers["content-type"] == "application/pdf"
+    assert res.headers["content-disposition"].startswith("inline")
+    assert res.content == form_pdf
+
+
+@pytest.mark.parametrize("claim_id", ["000000000000", "..%2F..%2Fetc", "abc"])
+def test_document_of_unknown_or_malformed_claim_is_404(client, claim_id):
+    assert client.get(f"/api/claims/{claim_id}/document").status_code == 404
+
+
+def test_policy_pdf_is_served_from_register(settings, pipeline, store, tmp_path):
+    policies = tmp_path / "policies"
+    policies.mkdir()
+    (policies / "4053464097.pdf").write_bytes(b"%PDF-1.4 policy")
+    app_settings = settings.model_copy(update={"policies_dir": policies})
+
+    with TestClient(create_app(app_settings, pipeline, store)) as c:
+        ok = c.get("/api/policies/4053464097")
+        missing = c.get("/api/policies/4099999999")
+        bad = c.get("/api/policies/..%2Fsecret")
+
+    assert ok.status_code == 200 and ok.content == b"%PDF-1.4 policy"
+    assert ok.headers["content-disposition"].startswith("inline")
+    assert missing.status_code == 404
+    assert missing.json()["detail"] == "Poistná zmluva sa v registri nenašla."
+    assert bad.status_code == 404

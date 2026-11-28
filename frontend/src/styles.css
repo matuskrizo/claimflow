@@ -409,6 +409,32 @@ tr.unverified q { background: none; text-decoration: underline wavy var(--danger
 .bar-fill { display: block; height: 100%; border-radius: var(--r-pill); background: var(--tone); }
 .bar-value { width: 2ch; text-align: right; font-weight: 700; color: var(--ink); }
 
+/* ---------- Documents (claim PDF, policy) ---------- */
+.doc-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.pill-outline { background: var(--card); color: var(--ink); border-color: var(--line); }
+.pill-outline:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+.pill-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+.decision-rule { margin-top: 1rem; font-size: 0.85rem; color: #c3c9e2; }
+.doc-dialog {
+  width: min(1000px, 94vw); height: min(90vh, 1100px); padding: 0; border: 0;
+  border-radius: var(--r-lg); box-shadow: 0 30px 80px rgba(11, 14, 26, 0.35); overflow: hidden;
+}
+.doc-dialog[open] { display: flex; flex-direction: column; }
+.doc-dialog::backdrop { background: rgba(11, 14, 26, 0.55); }
+.doc-dialog-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--line);
+}
+.doc-dialog-head h2 { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.doc-dialog-close {
+  border: 1px solid var(--line); background: var(--card); border-radius: 50%;
+  width: 2rem; height: 2rem; cursor: pointer; font-size: 0.9rem; flex-shrink: 0;
+}
+.doc-dialog-close:hover { border-color: var(--blue); color: var(--blue); }
+.doc-dialog-body { flex: 1; display: flex; background: #eef0f6; }
+.doc-dialog-body iframe { flex: 1; width: 100%; border: 0; }
+.doc-dialog-msg { margin: auto; display: flex; align-items: center; gap: 0.5rem; padding: 2rem; }
+
 /* ---------- About ---------- */
 .about { display: grid; gap: 1.25rem; }
 .flow {
@@ -426,6 +452,27 @@ tr.unverified q { background: none; text-decoration: underline wavy var(--danger
 .flow-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
 .flow-head h4 { font-size: 0.98rem; font-weight: 700; color: var(--ink); }
 .flow-checks { margin: 0; padding-left: 1rem; display: grid; gap: 0.25rem; font-size: 0.86rem; color: #3a4060; }
+.about-toc { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.about-toc a {
+  padding: 0.45rem 0.9rem; border-radius: var(--r-pill); border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 0.88rem; font-weight: 500; text-decoration: none;
+}
+.about-toc a:hover { border-color: var(--blue); color: var(--blue); }
+.about .panel { scroll-margin-top: 5.5rem; }
+.about-lead { max-width: 62rem; font-size: 0.97rem; line-height: 1.6; color: var(--text); margin: 0 0 1.1rem; }
+.about-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.5rem; margin-bottom: 1rem; }
+.about-h4 { font-size: 0.98rem; font-weight: 700; color: var(--ink); margin: 0 0 0.6rem; }
+.about-checks { margin: 0 0 1.1rem; padding-left: 1.3rem; display: grid; gap: 0.45rem; font-size: 0.93rem; line-height: 1.55; }
+.about-caption { caption-side: top; text-align: left; font-weight: 600; color: var(--ink); padding: 0 0 0.6rem; }
+.rules { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; }
+.rule {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start;
+  padding: 0.9rem 1rem; border: 1px solid var(--line-soft); border-radius: var(--r-md); background: #fbfcff;
+}
+.rule-when { margin: 0.2rem 0 0.35rem; font-size: 0.93rem; line-height: 1.5; color: var(--text); }
+.rule-or { font-style: normal; font-weight: 700; color: var(--blue); }
+.rule-then { margin: 0; display: flex; align-items: center; gap: 0.35rem; font-weight: 600; color: var(--ink); font-size: 0.93rem; }
+.metric-help { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); white-space: normal; margin-top: 0.15rem; }
 .failures { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .failures li { padding: 0.75rem 0.9rem; border: 1px solid var(--line-soft); border-radius: var(--r-md); }
 .failures p { margin: 0.25rem 0 0; overflow-wrap: anywhere; }

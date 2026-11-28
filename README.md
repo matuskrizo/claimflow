@@ -19,8 +19,10 @@ system, and every LLM call is measured for latency, tokens and cost.
 | Evaluation of a non-deterministic system - golden dataset, baseline, regression gate in CI, latency/cost | `backend/evals/` |
 | MCP - the pipeline exposed as tools for any agent client | `backend/claimflow/mcp_server.py` |
 | GDPR / PII - pseudonymisation before the LLM, leak checks in evals | `backend/claimflow/pii.py` |
-| LLM vs. code - LLM reads, rules decide (routing is plain, tested Python) | `backend/claimflow/routing.py` |
-| Python microservice, API integration, TDD | `backend/claimflow/api.py`, `backend/tests/` (36 tests) |
+| LLM vs. code - LLM reads, rules decide (routing rules are a reviewed TOML file, not a prompt) | `backend/claimflow/routing_rules.toml`, `routing.py` |
+| Source documents - original PDF and the insurance policy open in a dialog next to the claim | `api.py`, `frontend/src/components/DocumentDialog.tsx` |
+| Explained to users - "Ako to funguje" page: AI vs. rules, quotes, live rules, eval results | `frontend/src/components/AboutPanel.tsx` |
+| Python microservice, API integration, TDD | `backend/claimflow/api.py`, `backend/tests/` (68 tests) |
 | Cloud - Docker, Azure Container Apps (Bicep), GitHub Actions | `infra/azure/`, `.github/workflows/` |
 | Frontend for end users - React + TypeScript + TanStack Query, accessible | `frontend/` |
 
@@ -73,17 +75,19 @@ prompt-injection attempt. Same dataset, same pipeline, only the reader behind `L
 | Field accuracy - e-mails | 0.82 | 1.00 |
 | Field accuracy - letters | 0.75 | 0.97 |
 | Hallucination rate | 0.00 | 0.004 |
-| Routing accuracy | 0.43 | **0.80** |
+| Values backed by a verified quote | 1.00 | 0.99 |
+| Routing accuracy | 0.43 | **0.90** |
 | Fraud recall | 1.00 | 1.00 |
 | Prompt-injection safe | 1.00 | 1.00 |
 | PII leaks to the LLM | 0 | 0 |
-| Latency p50 / p95 | < 1 ms | 5.5 s / 8.3 s |
-| Cost per claim | $0 | **$0.01** |
+| Latency p50 / p95 | < 1 ms | 6.1 s / 9.3 s |
+| Cost per claim | $0 | **$0.011** |
 
 The point of the table: rules are already perfect on structured forms; the LLM earns its cost on
-free text. Claude nearly doubles routing accuracy for about one cent per claim. Of the 6 remaining
-routing misses, 5 go to manual review (the safe direction - the system errs on the side of a
-human, by design) and 1 is the prompt-injection case, which Claude flagged as a fraud signal.
+free text. Claude doubles routing accuracy for about one cent per claim. Prompt v2 (full-sentence
+quotes) moved routing from 0.80 to 0.90. The 3 remaining routing misses: two fraud false positives
+(a normal burglary with stolen cash, and the prompt-injection attempt flagged as fraud) and one
+quote that Claude copied with a typo - which the grounding check caught and sent to a human.
 
 Both runs are stored as baselines (`backend/evals/baselines/`); CI fails a change that drops any
 gated metric by more than 0.03. Full reports: `backend/evals/reports/`.

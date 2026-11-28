@@ -107,3 +107,69 @@ def test_reasons_are_slovak(extraction_kw, cls_kw, checks, expected):
 def test_failed_processing_reason_is_slovak():
     d = decide_route(None, None, [])
     assert d.reasons == ["Automatické spracovanie zlyhalo."]
+
+
+# ---------------------------------------------------------------------------
+# Rules live in claimflow/routing_rules.toml, not in code
+# ---------------------------------------------------------------------------
+
+from claimflow.rules import RuleSet, load_rules  # noqa: E402
+
+RULES_TOML = """
+required_fields = ["policy_number"]
+
+[[rules]]
+name = "Drahé"
+route = "senior_adjuster"
+human_review = true
+  [[rules.when]]
+  amount_min = 5000
+  reason = "Nad {amount_min}."
+
+[[rules]]
+name = "Ostatné"
+route = "by_line"
+human_review = false
+  [[rules.when]]
+  reason = "Fronta {line}."
+
+[queues]
+motor = "motor_claims"
+property = "property_claims"
+liability = "liability_claims"
+travel = "travel_claims"
+health = "health_claims"
+"""
+
+
+def test_decision_names_the_rule_that_fired():
+    d = decide_route(extraction(estimated_amount=45000.0), classification(), OK)
+    assert d.rule == "Vysoká suma"
+
+
+def test_business_can_change_rules_without_code(tmp_path):
+    path = tmp_path / "rules.toml"
+    path.write_text(RULES_TOML, encoding="utf-8")
+    rules = load_rules(path)
+
+    d = decide_route(extraction(estimated_amount=6000.0), classification(), OK, rules=rules)
+
+    assert (d.route, d.rule, d.reasons) == (Route.SENIOR_ADJUSTER, "Drahé", ["Nad 5 000 €."])
+
+
+def test_unknown_criterion_in_rules_file_is_rejected(tmp_path):
+    path = tmp_path / "rules.toml"
+    path.write_text(RULES_TOML.replace("amount_min = 5000", "amout_min = 5000"), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="amout_min"):
+        load_rules(path)
+
+
+def test_last_rule_must_always_apply():
+    # Otherwise some claim could end up without a route.
+    data = {"required_fields": [], "queues": {}, "rules": [
+        {"name": "x", "route": "fast_track", "human_review": False,
+         "when": [{"amount_max": 10, "reason": "r"}]},
+    ]}  # fmt: skip
+    with pytest.raises(ValueError, match="last rule"):
+        RuleSet.model_validate(data)
