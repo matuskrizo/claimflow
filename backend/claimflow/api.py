@@ -56,7 +56,7 @@ def create_app(
         if expected is None:
             return
         if x_api_key is None or not secrets.compare_digest(x_api_key, expected.get_secret_value()):
-            raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key.")
+            raise HTTPException(status_code=401, detail="Neplatný alebo chýbajúci X-API-Key.")
 
     def store_of(request: Request) -> ClaimStore:
         return request.app.state.store
@@ -75,9 +75,9 @@ def create_app(
         max_bytes = settings.max_upload_mb * 1024 * 1024
         data = await file.read(max_bytes + 1)
         if len(data) > max_bytes:
-            raise HTTPException(413, f"File larger than {settings.max_upload_mb} MB.")
+            raise HTTPException(413, f"Súbor je väčší ako {settings.max_upload_mb} MB.")
         if not data.startswith(b"%PDF"):
-            raise HTTPException(415, "Only PDF files are supported.")
+            raise HTTPException(415, "Podporované sú iba súbory PDF.")
         # The pipeline is blocking (HTTP calls to the LLM) -> keep the event loop free.
         result = await run_in_threadpool(
             request.app.state.pipeline.process, data, file.filename or "upload.pdf"
@@ -97,7 +97,7 @@ def create_app(
     def get_claim(claim_id: str, request: Request) -> ClaimResult:
         claim = store_of(request).get(claim_id)
         if claim is None:
-            raise HTTPException(404, "Claim not found.")
+            raise HTTPException(404, "Udalosť sa nenašla.")
         return claim
 
     @app.post(
@@ -108,7 +108,7 @@ def create_app(
     def review_claim(claim_id: str, review: ClaimReview, request: Request) -> ClaimResult:
         claim = store_of(request).add_review(claim_id, review)
         if claim is None:
-            raise HTTPException(404, "Claim not found.")
+            raise HTTPException(404, "Udalosť sa nenašla.")
         return claim
 
     @app.get("/api/metrics", dependencies=[Depends(require_api_key)])

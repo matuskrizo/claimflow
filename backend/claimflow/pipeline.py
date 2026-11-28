@@ -41,6 +41,8 @@ log = logging.getLogger("claimflow.pipeline")
 
 OutboundHook = Callable[[str, str], None]  # (step, text sent to the LLM)
 
+STEP_LABELS = {"extract": "Extrakcia údajov", "classify": "Klasifikácia", "summarize": "Zhrnutie"}
+
 
 def _user_message(document: str, extraction: BaseModel | None = None) -> str:
     parts = [f"<document>\n{document}\n</document>"]
@@ -89,7 +91,7 @@ class ClaimPipeline:
                     error=str(exc),
                 )  # fmt: skip
             )
-            errors.append(f"{step}: {exc}")
+            errors.append(f"{STEP_LABELS.get(step, step)}: {exc}")
             log.warning("llm_call_failed", extra={"claim_id": claim_id, "step": step})
             return None
 

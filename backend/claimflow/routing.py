@@ -16,6 +16,38 @@ from .schemas import (
     RoutingDecision,
 )
 
+# Reasons are read by Slovak claims handlers: Slovak text and field labels, not field names.
+FIELD_LABELS = {
+    "policy_number": "číslo zmluvy",
+    "claimant_name": "oznamovateľ",
+    "incident_date": "dátum udalosti",
+    "incident_location": "miesto",
+    "damage_description": "popis škody",
+    "estimated_amount": "odhad škody",
+    "vehicle_registration": "ŠPZ",
+    "police_report_number": "policajný záznam",
+    "injuries_reported": "zranenia",
+    "third_party_involved": "tretia strana",
+}
+
+LINE_LABELS = {
+    LineOfBusiness.MOTOR: "motorové vozidlá",
+    LineOfBusiness.PROPERTY: "majetok",
+    LineOfBusiness.LIABILITY: "zodpovednosť",
+    LineOfBusiness.TRAVEL: "cestovné poistenie",
+    LineOfBusiness.HEALTH: "úrazy a zdravie",
+}
+
+
+def _labels(fields: list[str]) -> str:
+    return ", ".join(FIELD_LABELS.get(f, f) for f in fields)
+
+
+def _eur(amount: float, decimals: int = 2) -> str:
+    """Slovak money format: 24 500,00 €."""
+    return f"{amount:,.{decimals}f}".replace(",", " ").replace(".", ",") + " €"
+
+
 QUEUE_BY_LINE = {
     LineOfBusiness.MOTOR: Route.MOTOR_CLAIMS,
     LineOfBusiness.PROPERTY: Route.PROPERTY_CLAIMS,
@@ -36,7 +68,7 @@ def decide_route(
     if extraction is None or classification is None:
         return RoutingDecision(
             route=Route.MANUAL_REVIEW,
-            reasons=["Automatic processing failed."],
+            reasons=["Automatické spracovanie zlyhalo."],
             needs_human_review=True,
         )
 
@@ -45,15 +77,15 @@ def decide_route(
     if missing or unverified:
         reasons = []
         if missing:
-            reasons.append(f"Missing required fields: {', '.join(missing)}.")
+            reasons.append(f"Chýbajú povinné údaje: {_labels(missing)}.")
         if unverified:
-            reasons.append(f"Values not supported by the document: {', '.join(unverified)}.")
+            reasons.append(f"Hodnoty nie sú podložené citáciou z dokumentu: {_labels(unverified)}.")
         return RoutingDecision(route=Route.MANUAL_REVIEW, reasons=reasons, needs_human_review=True)
 
     if classification.fraud_signals:
         return RoutingDecision(
             route=Route.SPECIAL_INVESTIGATION,
-            reasons=["Fraud signals: " + "; ".join(classification.fraud_signals)],
+            reasons=["Znaky podvodu: " + " ".join(classification.fraud_signals)],
             needs_human_review=True,
         )
 
@@ -61,7 +93,7 @@ def decide_route(
     if amount is not None and amount >= senior_threshold:
         return RoutingDecision(
             route=Route.SENIOR_ADJUSTER,
-            reasons=[f"High value claim ({amount:,.2f} >= {senior_threshold:,.0f})."],
+            reasons=[f"Vysoká suma ({_eur(amount)} ≥ {_eur(senior_threshold, 0)})."],
             needs_human_review=True,
         )
 
@@ -73,12 +105,12 @@ def decide_route(
     ):
         return RoutingDecision(
             route=Route.FAST_TRACK,
-            reasons=[f"Motor claim without injuries up to {fast_track_limit:,.0f} EUR."],
+            reasons=[f"Motorová škoda bez zranení do {_eur(fast_track_limit, 0)}."],
             needs_human_review=False,
         )
 
     return RoutingDecision(
         route=QUEUE_BY_LINE[classification.line_of_business],
-        reasons=[f"Standard {classification.line_of_business.value} claim."],
+        reasons=[f"Štandardná udalosť – {LINE_LABELS[classification.line_of_business]}."],
         needs_human_review=False,
     )

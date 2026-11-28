@@ -51,4 +51,4 @@ def test_llm_failure_is_recorded_and_routed_to_human(settings, form_pdf):
     assert result.routing.route is Route.MANUAL_REVIEW
     assert len(result.llm_calls) == 3
     assert not any(c.ok for c in result.llm_calls)
-    assert "extract: rate limited" in result.errors
+    assert "Extrakcia údajov: rate limited" in result.errors

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, type EvalRun, type Health, type Metrics } from "../api";
-import { FIELD_LABELS, usd } from "../labels";
+import { api, type EvalRun, type Health, type Metrics, type Route } from "../api";
+import { FIELD_LABELS, ROUTE_LABELS, usd } from "../labels";
 import { Icon } from "./Icon";
 
 // "O aplikácii": what ClaimFlow does, what is checked at each step, how well it works (offline
@@ -272,7 +272,7 @@ export function AboutView({
                 <li key={f.id}>
                   <div className="failure-head">
                     <strong>{f.id}</strong>
-                    <span className="muted small">{f.route.replace("(expected", "(očakávané")}</span>
+                    <span className="muted small">{routeOutcome(f.route)}</span>
                   </div>
                   {f.wrong_fields.length > 0 && (
                     <p className="small">
@@ -381,6 +381,14 @@ function fmt(v: number | null | undefined, format: Format): string {
     case "usd":
       return `$${v.toFixed(4)}`;
   }
+}
+
+// "manual_review (expected motor_claims)" -> "Manuálna kontrola (očakávané: Motorové škody)"
+function routeOutcome(text: string): string {
+  const m = /^(\w+) \(expected (\w+)\)$/.exec(text);
+  if (!m) return text;
+  const label = (r: string) => ROUTE_LABELS[r as Route] ?? r;
+  return `${label(m[1])} (očakávané: ${label(m[2])})`;
 }
 
 const fmtDate = (iso: string) =>

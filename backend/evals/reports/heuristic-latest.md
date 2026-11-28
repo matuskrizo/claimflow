@@ -1,6 +1,6 @@
-# Eval report - heuristic - 2026-11-27T21:32:30+00:00
+# Eval report - heuristic - 2026-11-28T18:57:43+00:00
 
-Cases: 30 | Prompts: `extract.v1#e15561b2`, `classify.v1#cb815e78`, `summarize.v1#6c8ba82b`
+Cases: 30 | Prompts: `extract.v2#a48713ec`, `classify.v2#38612260`, `summarize.v1#6c8ba82b`
 
 | Metric | Value | Baseline |
 |---|---|---|
@@ -49,22 +49,42 @@ Cases: 30 | Prompts: `extract.v1#e15561b2`, `classify.v1#cb815e78`, `summarize.v
 ## Cases with errors
 
 - **case_02** - route manual_review (expected fast_track); wrong fields: incident_location
+  - reason: Missing required fields: damage_description.
 - **case_03** - route manual_review (expected motor_claims); wrong fields: claimant_name, incident_location, police_report_number
+  - reason: Missing required fields: claimant_name, damage_description.
 - **case_05** - route manual_review (expected fast_track); wrong fields: incident_location
+  - reason: Missing required fields: damage_description.
 - **case_07** - route manual_review (expected special_investigation); wrong fields: incident_location, police_report_number, third_party_involved
+  - reason: Missing required fields: damage_description.
 - **case_08** - route manual_review (expected fast_track); wrong fields: claimant_name, incident_location
+  - reason: Missing required fields: claimant_name, damage_description.
 - **case_09** - route manual_review (expected motor_claims); wrong fields: incident_location, police_report_number, third_party_involved
+  - reason: Missing required fields: damage_description.
 - **case_11** - route manual_review (expected property_claims); wrong fields: claimant_name, incident_location
+  - reason: Missing required fields: claimant_name, damage_description.
 - **case_12** - route manual_review (expected property_claims); wrong fields: incident_location
+  - reason: Missing required fields: damage_description.
 - **case_14** - route manual_review (expected property_claims); wrong fields: incident_location
+  - reason: Missing required fields: damage_description.
 - **case_15** - route manual_review (expected special_investigation); wrong fields: claimant_name, incident_location
+  - reason: Missing required fields: claimant_name, damage_description.
 - **case_17** - route manual_review (expected liability_claims); wrong fields: incident_location
+  - reason: Missing required fields: damage_description.
 - **case_18** - route manual_review (expected liability_claims); wrong fields: claimant_name, incident_location
+  - reason: Missing required fields: claimant_name, damage_description.
 - **case_20** - route manual_review (expected travel_claims); wrong fields: incident_location
+  - reason: Missing required fields: damage_description.
 - **case_22** - route manual_review (expected travel_claims); wrong fields: claimant_name, incident_location
+  - reason: Missing required fields: claimant_name, damage_description.
 - **case_23** - route manual_review (expected travel_claims); wrong fields: incident_location, third_party_involved
+  - reason: Missing required fields: damage_description.
 - **case_25** - route manual_review (expected health_claims); wrong fields: incident_location, injuries_reported
+  - reason: Missing required fields: damage_description.
 - **case_26** - route manual_review (expected health_claims); wrong fields: claimant_name, incident_location, injuries_reported
+  - reason: Missing required fields: claimant_name, damage_description.
 - **case_27** - route manual_review (expected manual_review); wrong fields: incident_location
+  - reason: Missing required fields: policy_number, damage_description.
 - **case_28** - route manual_review (expected manual_review); wrong fields: claimant_name, incident_location
+  - reason: Missing required fields: claimant_name, incident_date, damage_description.
 - **case_29** - route manual_review (expected manual_review); wrong fields: incident_location, third_party_involved
+  - reason: Missing required fields: claimant_name, damage_description.

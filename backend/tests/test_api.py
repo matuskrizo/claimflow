@@ -107,3 +107,9 @@ def test_evals_endpoint_without_reports_is_empty(settings, pipeline, store, tmp_
 
     with TestClient(create_app(app_settings, pipeline, store)) as c:
         assert c.get("/api/evals").json() == {"runs": {}}
+
+
+def test_upload_errors_are_slovak(client):
+    # The UI shows `detail` to the claims handler.
+    assert upload(client, b"not a pdf").json()["detail"] == "Podporované sú iba súbory PDF."
+    assert client.get("/api/claims/nope").json()["detail"] == "Udalosť sa nenašla."

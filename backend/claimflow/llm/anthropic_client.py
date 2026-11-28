@@ -42,17 +42,17 @@ class AnthropicLLM:
                 output_format=schema,
             )
         except anthropic.APIError as exc:
-            raise LLMError(f"Anthropic API error: {exc}") from exc
+            raise LLMError(f"Chyba Anthropic API: {exc}") from exc
         latency_ms = (time.perf_counter() - started) * 1000
 
         if message.stop_reason == "max_tokens":
-            raise LLMError("Model output was truncated (max_tokens); raise max_output_tokens.")
+            raise LLMError("Výstup modelu bol orezaný (max_tokens), zvýšte max_output_tokens.")
         if message.stop_reason == "refusal":
-            raise LLMError("Model refused to process the document.")
+            raise LLMError("Model odmietol spracovať dokument.")
 
         output = message.parsed_output
         if output is None:
-            raise LLMError("Model returned no structured output.")
+            raise LLMError("Model nevrátil štruktúrovaný výstup.")
 
         usage = message.usage
         return LLMResponse(

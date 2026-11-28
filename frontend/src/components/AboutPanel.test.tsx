@@ -22,7 +22,7 @@ const runs = {
         wrong_fields: [],
         route: "manual_review (expected property_claims)",
         errors: [],
-        reasons: ["Values not supported by the document: incident_location."],
+        reasons: ["Hodnoty nie sú podložené citáciou z dokumentu: miesto."],
         unverified: [{ field: "incident_location", value: "Bratislava", quote: "v Bratislave" }],
       },
     ],
@@ -40,7 +40,8 @@ test("compares rules with Claude on the golden dataset", () => {
 test("explains why a case failed, with the unverified quote", () => {
   render(<AboutView runs={runs} onShowMetrics={() => {}} />);
 
-  expect(screen.getByText(/Dôvod: Values not supported/)).toBeInTheDocument();
+  expect(screen.getByText("Manuálna kontrola (očakávané: Majetkové škody)")).toBeInTheDocument();
+  expect(screen.getByText(/Dôvod: Hodnoty nie sú podložené citáciou/)).toBeInTheDocument();
   expect(screen.getByText(/Neoverené Miesto = „Bratislava“, citácia: „v Bratislave“/)).toBeInTheDocument();
 });
 

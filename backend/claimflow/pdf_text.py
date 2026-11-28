@@ -26,15 +26,15 @@ def extract_text(pdf_bytes: bytes, max_pages: int = 30) -> str:
     try:
         reader = PdfReader(io.BytesIO(pdf_bytes))
     except (PdfReadError, ValueError) as exc:  # corrupt or not a PDF
-        raise PdfTextError(f"Cannot read PDF: {exc}") from exc
+        raise PdfTextError(f"Súbor PDF sa nedá prečítať: {exc}") from exc
 
     if reader.is_encrypted:
-        raise PdfTextError("Encrypted PDFs are not supported.")
+        raise PdfTextError("Zašifrované PDF nie je podporované.")
 
     pages = [page.extract_text() or "" for page in reader.pages[:max_pages]]
     text = normalise_whitespace("\n".join(pages))
     if len(text) < MIN_TEXT_CHARS:
-        raise PdfTextError("PDF has no text layer (probably a scan); OCR is required.")
+        raise PdfTextError("PDF nemá textovú vrstvu (pravdepodobne sken), treba OCR.")
     return text
 
 

@@ -1,9 +1,9 @@
 {
   "provider": "heuristic",
-  "timestamp": "2026-11-27T21:32:30+00:00",
+  "timestamp": "2026-11-28T18:57:43+00:00",
   "prompts": {
-    "extract": "extract.v1#e15561b2",
-    "classify": "classify.v1#cb815e78",
+    "extract": "extract.v2#a48713ec",
+    "classify": "classify.v2#38612260",
     "summarize": "summarize.v1#6c8ba82b"
   },
   "cases": 30,
@@ -47,7 +47,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected fast_track)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_03",
@@ -57,7 +61,11 @@
         "police_report_number"
       ],
       "route": "manual_review (expected motor_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_05",
@@ -65,7 +73,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected fast_track)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_07",
@@ -75,7 +87,11 @@
         "third_party_involved"
       ],
       "route": "manual_review (expected special_investigation)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_08",
@@ -84,7 +100,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected fast_track)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_09",
@@ -94,7 +114,11 @@
         "third_party_involved"
       ],
       "route": "manual_review (expected motor_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_11",
@@ -103,7 +127,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected property_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_12",
@@ -111,7 +139,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected property_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_14",
@@ -119,7 +151,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected property_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_15",
@@ -128,7 +164,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected special_investigation)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_17",
@@ -136,7 +176,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected liability_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_18",
@@ -145,7 +189,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected liability_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_20",
@@ -153,7 +201,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected travel_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_22",
@@ -162,7 +214,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected travel_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_23",
@@ -171,7 +227,11 @@
         "third_party_involved"
       ],
       "route": "manual_review (expected travel_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_25",
@@ -180,7 +240,11 @@
         "injuries_reported"
       ],
       "route": "manual_review (expected health_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_26",
@@ -190,7 +254,11 @@
         "injuries_reported"
       ],
       "route": "manual_review (expected health_claims)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_27",
@@ -198,7 +266,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected manual_review)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: policy_number, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_28",
@@ -207,7 +279,11 @@
         "incident_location"
       ],
       "route": "manual_review (expected manual_review)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, incident_date, damage_description."
+      ],
+      "unverified": []
     },
     {
       "id": "case_29",
@@ -216,7 +292,11 @@
         "third_party_involved"
       ],
       "route": "manual_review (expected manual_review)",
-      "errors": []
+      "errors": [],
+      "reasons": [
+        "Missing required fields: claimant_name, damage_description."
+      ],
+      "unverified": []
     }
   ]
 }

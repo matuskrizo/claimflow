@@ -27,7 +27,7 @@ def test_failures_explain_route():
     report = evaluate("heuristic", limit=2)
     failure = next(f for f in report["failures"] if f["id"] == "case_02")
 
-    assert failure["reasons"] == ["Missing required fields: damage_description."]
+    assert failure["reasons"] == ["Chýbajú povinné údaje: popis škody."]
 
 
 def test_failures_list_unverified_fields_with_their_quotes():
@@ -45,7 +45,7 @@ def test_failures_list_unverified_fields_with_their_quotes():
         "lob_ok": True, "urgency_ok": True, "fraud_truth": False, "fraud_pred": False,
         "route_truth": "liability_claims", "route_pred": "manual_review",
         "pii_leaks": [], "latency_ms": 1.0, "cost_usd": 0.0, "errors": [], "pred_amount": 2300.0,
-        "reasons": ["Values not supported by the document: estimated_amount."],
+        "reasons": ["Hodnoty nie sú podložené citáciou z dokumentu: odhad škody."],
     }  # fmt: skip
 
     (failure,) = summarise([row], "test")["failures"]

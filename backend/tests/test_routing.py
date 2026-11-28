@@ -53,7 +53,7 @@ def test_injuries_or_unknown_injuries_block_fast_track(injuries):
 def test_missing_required_field_goes_to_manual_review():
     d = decide_route(extraction(policy_number=None), classification(), OK)
     assert d.route is Route.MANUAL_REVIEW
-    assert "policy_number" in d.reasons[0]
+    assert "číslo zmluvy" in d.reasons[0]
 
 
 def test_unverified_value_goes_to_manual_review():
@@ -80,3 +80,30 @@ def test_standard_claim_goes_to_line_queue():
 
 def test_failed_processing_goes_to_manual_review():
     assert decide_route(None, None, []).route is Route.MANUAL_REVIEW
+
+
+# Reasons are shown to Slovak claims handlers, so they are Slovak and use field labels, not
+# internal field names.
+@pytest.mark.parametrize(
+    ("extraction_kw", "cls_kw", "checks", "expected"),
+    [
+        ({"policy_number": None, "damage_description": None}, {}, OK,
+         "Chýbajú povinné údaje: číslo zmluvy, popis škody."),
+        ({}, {}, [FieldCheck(field="damage_description", value="x", verified=False)],
+         "Hodnoty nie sú podložené citáciou z dokumentu: popis škody."),
+        ({}, {"fraud": ["Zmluva uzatvorená pred 3 dňami."]}, OK,
+         "Znaky podvodu: Zmluva uzatvorená pred 3 dňami."),
+        ({"estimated_amount": 24500.0}, {}, OK, "Vysoká suma (24 500,00 € ≥ 20 000 €)."),
+        ({}, {}, OK, "Motorová škoda bez zranení do 2 000 €."),
+        ({"estimated_amount": 5600.0}, {"lob": LineOfBusiness.PROPERTY}, OK,
+         "Štandardná udalosť – majetok."),
+    ],
+)  # fmt: skip
+def test_reasons_are_slovak(extraction_kw, cls_kw, checks, expected):
+    d = decide_route(extraction(**extraction_kw), classification(**cls_kw), checks)
+    assert d.reasons == [expected]
+
+
+def test_failed_processing_reason_is_slovak():
+    d = decide_route(None, None, [])
+    assert d.reasons == ["Automatické spracovanie zlyhalo."]

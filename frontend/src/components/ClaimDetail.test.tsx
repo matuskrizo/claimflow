@@ -22,7 +22,7 @@ const claim: Claim = {
     confidence: 0.92,
   },
   summary: { summary_sk: "Poškodený zadný nárazník na parkovisku.", key_facts: [] },
-  routing: { route: "manual_review", reasons: ["Values not supported by the document: incident_location."], needs_human_review: true },
+  routing: { route: "manual_review", reasons: ["Hodnoty nie sú podložené citáciou z dokumentu: miesto."], needs_human_review: true },
   pii_redactions: { IBAN: 1, PHONE: 1 },
   llm_calls: [],
   total_cost_usd: 0.0021,

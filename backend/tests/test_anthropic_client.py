@@ -74,7 +74,7 @@ def test_structured_call_sends_schema_and_parses_answer():
 
 def test_truncated_output_raises():
     llm = AnthropicLLM(api_key="t", client=fake_client([], stop_reason="max_tokens"))
-    with pytest.raises(LLMError, match="truncated"):
+    with pytest.raises(LLMError, match="orezaný"):
         llm.structured(system="s", user="u", schema=ClaimClassification, model="claude-haiku-5-5")
 
 

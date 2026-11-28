@@ -135,18 +135,18 @@ def classify(doc: str) -> ClaimClassification:
 
     signals = []
     if "v hotovosti" in folded:
-        signals.append("Customer asks for cash payment.")
+        signals.append("Klient žiada výplatu v hotovosti.")
     if re.search(r"zmluv\w* (?:som )?uzatvoril\w* (?:len )?pred \d+ d", folded):
-        signals.append("Incident shortly after policy start.")
+        signals.append("Udalosť krátko po uzatvorení zmluvy.")
     if "co najskor" in folded and "vyplat" in folded:
-        signals.append("Pressure for fast payout.")
+        signals.append("Tlak na rýchlu výplatu.")
 
     total = sum(scores.values()) or 1
     return ClaimClassification(
         line_of_business=lob,
         urgency=urgency,
         fraud_signals=signals,
-        rationale=f"Keyword baseline (score {scores[lob]}).",
+        rationale=f"Kľúčové slová v texte (skóre {scores[lob]}).",
         confidence=round(scores[lob] / total, 2),
     )
 
