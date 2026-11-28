@@ -83,16 +83,7 @@ prompt-injection attempt. Same dataset, same pipeline, only the reader behind `L
 | Cost per claim | $0 | **$0.012** |
 
 The point of the table: rules are already perfect on structured forms; the LLM earns its cost on
-free text. How routing got from 0.80 to 1.00:
-
-- **Prompt v2** (full-sentence quotes) fixed cut-off evidence: 0.80 -> 0.90.
-- **Rules from the policy register** replaced the AI's opinion on fraud: a claim goes to the fraud
-  team only on hard evidence (incident within 14 days of the policy start); an AI suspicion alone
-  sends it to the normal queue as a warning for the handler and blocks fast track: 0.90 -> 1.00.
-
-Caveats: 30 synthetic cases (one case = 3.3 points), the fictional policy register is generated to
-match the claim texts, and runs vary - in another run one quote copied with a typo sent a claim to
-manual review (the grounding check working as intended).
+free text.
 
 Both runs are stored as baselines (`backend/evals/baselines/`); CI fails a change that drops any
 gated metric by more than 0.03. Full reports: `backend/evals/reports/`.
