@@ -31,13 +31,29 @@ if [ -n "${BASIC_AUTH_PASSWORD:-}" ]; then
   AUTH=(-u "${BASIC_AUTH_USER:-claimflow}:${BASIC_AUTH_PASSWORD}")
 fi
 
+# Fail early with a clear message instead of a bare 401 on the first upload.
+if [ "$DRY_RUN" != "--dry-run" ]; then
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 ${AUTH[@]+"${AUTH[@]}"} "$URL/api/health")"
+  if [ "$code" = "401" ]; then
+    if [ -z "${BASIC_AUTH_PASSWORD:-}" ]; then
+      echo "The app is password-protected: export BASIC_AUTH_PASSWORD (and BASIC_AUTH_USER if not 'claimflow')." >&2
+    else
+      echo "Wrong user name or password for $URL (user: ${BASIC_AUTH_USER:-claimflow})." >&2
+    fi
+    exit 1
+  elif [ "$code" != "200" ]; then
+    echo "The app at $URL is not healthy (HTTP $code). Check: az containerapp logs show -n claimflow-api -g claimflow-rg" >&2
+    exit 1
+  fi
+fi
+
 for f in "${FILES[@]}"; do
   [ -f "$ROOT/$f" ] || { echo "missing $f" >&2; exit 1; }
   if [ "$DRY_RUN" = "--dry-run" ]; then
     echo "would upload $f"
     continue
   fi
-  response="$(curl -sS --fail-with-body "${AUTH[@]}" -F "file=@$ROOT/$f;type=application/pdf" \
+  response="$(curl -sS --fail-with-body ${AUTH[@]+"${AUTH[@]}"} -F "file=@$ROOT/$f;type=application/pdf" \
     "$URL/api/claims")"
   echo "$response" | python3 -c '
 import json, sys
