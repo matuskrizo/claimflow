@@ -21,12 +21,15 @@ LOCATION="${2:-westeurope}"
 : "${BASIC_AUTH_PASSWORD:?Export BASIC_AUTH_PASSWORD (min. 12 characters) to protect the app}"
 BASIC_AUTH_USER="${BASIC_AUTH_USER:-claimflow}"
 
-az group create --name "$RG" --location "$LOCATION" --output none
+# Reuse an existing group: its location is only metadata, resources go to $LOCATION below.
+az group show --name "$RG" --output none 2>/dev/null \
+  || az group create --name "$RG" --location "$LOCATION" --output none
 
 az deployment group create \
   --resource-group "$RG" \
   --template-file "$(dirname "$0")/main.bicep" \
   --parameters \
+      location="$LOCATION" \
       backendImage="ghcr.io/${GH_USER}/claimflow-backend:latest" \
       frontendImage="ghcr.io/${GH_USER}/claimflow-frontend:latest" \
       anthropicApiKey="$ANTHROPIC_API_KEY" \
