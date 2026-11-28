@@ -2,8 +2,8 @@
 
 LLMs can produce fluent but invented values ("hallucinations"). We ask the model to cite a quote
 for each field and then verify, in plain code, that
-  1. the quote really occurs in the document text the model received, and
-  2. the extracted value really occurs in that quote.
+  1. every quote really occurs in the document text the model received, and
+  2. the extracted value really occurs in those quotes (a value may rest on several quotes).
 Fields that fail either check are marked unverified and the claim goes to a human.
 """
 
@@ -67,16 +67,25 @@ def value_in_quote(value: object, quote: str) -> bool:
 
 def verify(extraction: ClaimExtraction, document: str) -> list[FieldCheck]:
     doc = norm(document)
-    quotes: dict[str, str] = {}
+    # A value may rest on several quotes (a summary built from two places of the document).
+    # Every quote must appear verbatim; the value is then checked against all of them together.
+    quotes: dict[str, list[str]] = {}
     for ev in extraction.evidence:
-        quotes.setdefault(ev.field, ev.quote)
+        quotes.setdefault(ev.field, []).append(ev.quote)
 
     checks: list[FieldCheck] = []
     for field in CHECKED_FIELDS:
         value = getattr(extraction, field)
         if value is None:
             continue
-        quote = quotes.get(field)
-        verified = bool(quote) and norm(quote) in doc and value_in_quote(value, quote)
-        checks.append(FieldCheck(field=field, value=str(value), evidence=quote, verified=verified))
+        found = quotes.get(field, [])
+        verified = (
+            bool(found)
+            and all(norm(q) in doc for q in found)
+            and value_in_quote(value, " ".join(found))
+        )
+        evidence = " … ".join(found) or None
+        checks.append(
+            FieldCheck(field=field, value=str(value), evidence=evidence, verified=verified)
+        )
     return checks

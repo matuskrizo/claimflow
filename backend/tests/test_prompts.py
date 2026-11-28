@@ -27,3 +27,10 @@ def test_heuristic_fraud_signals_are_slovak():
         "Tlak na rýchlu výplatu.",
     ]
     assert result.rationale.startswith("Kľúčové slová")
+
+
+def test_extraction_allows_one_quote_per_place_for_combined_values():
+    # verification.py accepts several quotes per field; the prompt must tell the model so.
+    text = prompts.load("extract").text
+
+    assert "one evidence entry per place" in text

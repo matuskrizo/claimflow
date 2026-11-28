@@ -15,7 +15,7 @@ from pathlib import Path
 _DIR = Path(__file__).parent
 
 # Bump a version by adding e.g. extract.v2.md and changing it here.
-ACTIVE_VERSIONS = {"extract": "v2", "classify": "v2", "summarize": "v1"}
+ACTIVE_VERSIONS = {"extract": "v3", "classify": "v2", "summarize": "v1"}
 
 
 @dataclass(frozen=True)

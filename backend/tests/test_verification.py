@@ -61,3 +61,43 @@ def test_value_matching_is_tolerant_to_inflection():
     assert value_in_quote(date(2026, 3, 12), "dňa 12.03.2026")
     assert value_in_quote(1250.5, "1 250,50 EUR")
     assert not value_in_quote(date(2026, 3, 12), "dňa 13.03.2026")
+
+
+# A summary such as damage_description can combine facts from several places in the document
+# (e.g. the fall from the anamnesis and the fracture from the diagnosis of a medical report).
+MEDICAL = (
+    "Anamnéza: Pacient udáva, že dňa 27.09.2026 spadol z rebríka pri čistení odkvapu.\n"
+    "Diagnóza: S52.5 Zlomenina distálnej časti vretennej kosti vľavo."
+)
+SUMMARY = "Pád z rebríka pri čistení odkvapu, zlomenina distálnej časti vretennej kosti vľavo"
+
+
+def test_value_spanning_several_quotes_is_verified_against_all_of_them():
+    e = ex(
+        damage_description=SUMMARY,
+        evidence=[
+            FieldEvidence(field="damage_description", quote="spadol z rebríka pri čistení odkvapu"),
+            FieldEvidence(
+                field="damage_description",
+                quote="Zlomenina distálnej časti vretennej kosti vľavo",
+            ),
+        ],
+    )
+    (check,) = verify(e, MEDICAL)
+
+    assert check.verified
+    assert "spadol z rebríka" in check.evidence and "Zlomenina" in check.evidence
+
+
+def test_every_quote_must_be_in_the_document():
+    # Several quotes do not weaken the check: one invented quote fails the whole field.
+    e = ex(
+        damage_description=SUMMARY,
+        evidence=[
+            FieldEvidence(field="damage_description", quote="spadol z rebríka pri čistení odkvapu"),
+            FieldEvidence(field="damage_description", quote="zlomenina vretennej kosti vľavo"),
+        ],
+    )
+    (check,) = verify(e, MEDICAL)
+
+    assert not check.verified

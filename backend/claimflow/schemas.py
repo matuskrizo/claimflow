@@ -68,7 +68,9 @@ class ClaimExtraction(BaseModel):
     injuries_reported: bool | None = Field(None, description="True if any person was injured.")
     third_party_involved: bool | None = Field(None, description="True if another party caused it.")
     evidence: list[FieldEvidence] = Field(
-        default_factory=list, description="One verbatim quote per extracted (non-null) field."
+        default_factory=list,
+        description="Verbatim quotes backing each extracted (non-null) field; several entries for "
+        "one field when its value combines facts from different places.",
     )
 
 
