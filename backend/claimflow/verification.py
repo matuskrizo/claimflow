@@ -39,6 +39,10 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _ascii(text: str) -> str:
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+
+
 def _digits(text: str) -> str:
     return re.sub(r"\D", "", text)
 
@@ -57,11 +61,13 @@ def value_in_quote(value: object, quote: str) -> bool:
     v = norm(str(value))
     if v in q:
         return True
-    # tolerate small differences (e.g. "Nitra" vs "v Nitre"): most value tokens must appear in quote
-    tokens = [t for t in re.findall(r"\w+", v) if len(t) > 2]
+    # Tolerate Slovak inflection ("Nitra" / "v Nitre", "zlatých hodiniek" / "zlaté hodinky",
+    # "krádež" / "ukradol"): compare word stems without diacritics; most of them must appear.
+    folded_quote = _ascii(q)
+    tokens = [t for t in re.findall(r"\w+", _ascii(v)) if len(t) > 2]
     if not tokens:
         return False
-    hits = sum(1 for t in tokens if t[: max(4, len(t) - 2)] in q)
+    hits = sum(1 for t in tokens if t[: max(4, len(t) - 3)] in folded_quote)
     return hits / len(tokens) >= 0.6
 
 

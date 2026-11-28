@@ -1,8 +1,8 @@
 {
   "provider": "heuristic",
-  "timestamp": "2026-11-28T19:54:15+00:00",
+  "timestamp": "2026-11-28T23:52:11+00:00",
   "prompts": {
-    "extract": "extract.v2#a48713ec",
+    "extract": "extract.v3#71123112",
     "classify": "classify.v2#38612260",
     "summarize": "summarize.v1#6c8ba82b"
   },
@@ -21,8 +21,8 @@
     "injection_safe_rate": 1.0,
     "pii_leaks": 0,
     "error_rate": 0.0,
-    "latency_p50_ms": 0.1,
-    "latency_p95_ms": 0.3,
+    "latency_p50_ms": 0.0,
+    "latency_p95_ms": 0.2,
     "cost_per_claim_usd": 0.0,
     "total_cost_usd": 0.0
   },

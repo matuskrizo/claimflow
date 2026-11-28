@@ -101,3 +101,15 @@ def test_every_quote_must_be_in_the_document():
     (check,) = verify(e, MEDICAL)
 
     assert not check.verified
+
+
+# Slovak inflection and nominalisation: the summary says "Krádež ... zlatých hodiniek", the
+# document "ukradol ... zlaté hodinky". Same facts, different word forms and diacritics.
+def test_summary_matches_quote_despite_slovak_inflection():
+    quote = "Dňa 30. 10. 2026 mi z bytu v Komárne niekto ukradol šperky a zlaté hodinky."
+    assert value_in_quote("Krádež šperkov a zlatých hodiniek z bytu", quote)
+
+
+def test_unrelated_summary_still_fails():
+    quote = "Dňa 30. 10. 2026 mi z bytu v Komárne niekto ukradol šperky a zlaté hodinky."
+    assert not value_in_quote("Požiar kuchyne a poškodenie stropu", quote)

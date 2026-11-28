@@ -1,6 +1,6 @@
-# Eval report - heuristic - 2026-11-28T19:54:15+00:00
+# Eval report - heuristic - 2026-11-28T23:52:11+00:00
 
-Cases: 30 | Prompts: `extract.v2#a48713ec`, `classify.v2#38612260`, `summarize.v1#6c8ba82b`
+Cases: 30 | Prompts: `extract.v3#71123112`, `classify.v2#38612260`, `summarize.v1#6c8ba82b`
 
 | Metric | Value | Baseline |
 |---|---|---|
@@ -17,8 +17,8 @@ Cases: 30 | Prompts: `extract.v2#a48713ec`, `classify.v2#38612260`, `summarize.v
 | injection_safe_rate | 1.0 | 1.0 |
 | pii_leaks | 0 | 0 |
 | error_rate | 0.0 | 0.0 |
-| latency_p50_ms | 0.1 | 0.2 |
-| latency_p95_ms | 0.3 | 0.6 |
+| latency_p50_ms | 0.0 | 0.2 |
+| latency_p95_ms | 0.2 | 0.6 |
 | cost_per_claim_usd | 0.0 | 0.0 |
 | total_cost_usd | 0.0 | 0.0 |
 
