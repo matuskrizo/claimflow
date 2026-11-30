@@ -4,7 +4,7 @@ import { api } from "./api";
 import { AboutPanel } from "./components/AboutPanel";
 import { ClaimDetail } from "./components/ClaimDetail";
 import { ClaimList, ClaimToolbar, type Filter } from "./components/ClaimList";
-import { DemoInfo, DemoPicker } from "./components/DemoPicker";
+import { DemoInfo } from "./components/DemoInfo";
 import { Icon } from "./components/Icon";
 import { MetricsPanel } from "./components/MetricsPanel";
 import { UploadPanel } from "./components/UploadPanel";
@@ -64,9 +64,7 @@ export default function App() {
             Ako to funguje
           </button>
         </nav>
-        {view === "claims" ? (
-          <DemoPicker value={demoId} onChange={setDemoId} onProcessed={setSelectedId} />
-        ) : (
+        {view !== "claims" && (
           <button className="pill pill-dark" onClick={() => setView("claims")}>
             Späť na udalosti <Icon name="arrow" size={16} />
           </button>
@@ -81,7 +79,7 @@ export default function App() {
         ) : (
           <>
             <DemoInfo demoId={demoId} />
-            <Overview onProcessed={setSelectedId} onFilter={setFilter} />
+            <Overview demoId={demoId} onDemoChange={setDemoId} onProcessed={setSelectedId} onFilter={setFilter} />
             <section className="workspace" aria-label="Udalosti">
               <ClaimToolbar filter={filter} onFilter={setFilter} search={search} onSearch={setSearch} />
               <div className="layout">
@@ -98,7 +96,17 @@ export default function App() {
   );
 }
 
-function Overview({ onProcessed, onFilter }: { onProcessed: (id: string) => void; onFilter: (f: Filter) => void }) {
+function Overview({
+  demoId,
+  onDemoChange,
+  onProcessed,
+  onFilter,
+}: {
+  demoId: string;
+  onDemoChange: (id: string) => void;
+  onProcessed: (id: string) => void;
+  onFilter: (f: Filter) => void;
+}) {
   const claims = useQuery({ queryKey: ["claims"], queryFn: api.listClaims });
   const metrics = useQuery({ queryKey: ["metrics"], queryFn: api.metrics });
   const total = claims.data?.length ?? 0;
@@ -140,7 +148,7 @@ function Overview({ onProcessed, onFilter }: { onProcessed: (id: string) => void
         </div>
       </div>
 
-      <UploadPanel onProcessed={onProcessed} />
+      <UploadPanel demoId={demoId} onDemoChange={onDemoChange} onProcessed={onProcessed} />
     </section>
   );
 }

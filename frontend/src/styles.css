@@ -148,20 +148,32 @@ main { max-width: 1480px; margin: 0 auto; padding: 0.9rem clamp(0.75rem, 1.2vw, 
 .kpi-danger .kpi-value { color: var(--danger); }
 
 .upload-card {
-  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem;
-  padding: 1rem 1.1rem; border-radius: var(--r-lg); color: var(--text);
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0.9rem;
+  padding: 1rem 1.1rem 1.4rem; border-radius: var(--r-lg); color: var(--text);
   background: var(--blue-50);
   border: 1.5px dashed var(--blue-100);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .upload-card.dragging { border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-100); }
-.upload-text { display: grid; gap: 0.15rem; min-width: 0; }
-.upload-text h2 { font-size: 1rem; font-weight: 700; color: var(--ink); }
-.upload-text > span { font-size: 0.82rem; color: var(--muted); }
-.upload-card .pill { padding: 0.7rem 1.1rem; }
-.upload-card.busy .pill { pointer-events: none; opacity: 0.7; }
-.upload-steps { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
-.upload-steps li { font-size: 0.72rem; font-weight: 500; color: var(--faint); padding: 0.1rem 0.45rem; border-radius: var(--r-pill); }
+.upload-body { display: grid; gap: 0.55rem; min-width: 0; }
+.upload-body h2 { font-size: 1rem; font-weight: 700; color: var(--ink); }
+.upload-body select {
+  appearance: none; width: 100%; height: 40px; padding: 0 2.4rem 0 0.9rem;
+  border: 1px solid var(--line); border-radius: var(--r-md); color: var(--text); font-weight: 500; text-overflow: ellipsis;
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23536276' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.9rem center;
+  cursor: pointer;
+}
+.upload-body select:hover { border-color: #c4cdd8; }
+.upload-body select:focus-visible { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-100); }
+.upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+.upload-actions .pill { padding: 0.65rem 1.2rem; }
+.upload-actions .pill:disabled { opacity: 0.5; cursor: not-allowed; }
+.upload-card.busy .pill:disabled { cursor: progress; opacity: 0.7; }
+.upload-own { font-size: 0.82rem; font-weight: 500; color: var(--blue); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.upload-own:hover { color: var(--blue-600); }
+.upload-card:has(#claim-file:focus-visible) .upload-own { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+.upload-steps { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0.5rem 0; list-style: none; }
+.upload-steps li { font-size: 0.75rem; font-weight: 500; color: var(--faint); padding: 0.15rem 0.5rem; border-radius: var(--r-pill); }
 .upload-steps li.done { color: var(--blue); }
 .upload-steps li.active { background: #fff; color: var(--blue); font-weight: 600; }
 .status { position: absolute; left: 1.1rem; bottom: 0.3rem; font-size: 0.75rem; }
@@ -470,21 +482,7 @@ tr.unverified q { background: none; text-decoration: underline wavy var(--danger
 .about-list { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.6rem; font-size: 0.92rem; line-height: 1.5; color: var(--text); }
 .kv code, .empty code { font-size: 0.8rem; overflow-wrap: anywhere; }
 
-/* ---------- Demo PDF picker (POC) ---------- */
-.demo-picker { position: relative; justify-self: end; display: flex; align-items: center; gap: 0.5rem; }
-.demo-picker select {
-  appearance: none; height: 42px; max-width: 300px; padding: 0 2.4rem 0 1rem;
-  border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--text); font-weight: 500;
-  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23536276' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1rem center;
-  text-overflow: ellipsis; cursor: pointer;
-}
-.demo-picker select:hover { border-color: #c4cdd8; }
-.demo-picker select:focus-visible { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-50); }
-.demo-picker .pill { height: 42px; padding: 0 1.1rem; }
-.demo-picker .pill:disabled { opacity: 0.5; cursor: not-allowed; }
-.demo-picker .pill:hover .icon { transform: none; }
-.demo-error { position: absolute; right: 0; top: calc(100% + 0.35rem); font-size: 0.78rem; white-space: nowrap; }
-
+/* ---------- Demo info (POC) ---------- */
 .demo-info {
   display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.9rem;
   padding: 0.65rem 1rem; border-radius: var(--r-md);
@@ -506,17 +504,13 @@ tr.unverified q { background: none; text-decoration: underline wavy var(--danger
 @media (max-width: 720px) {
   .overview { grid-template-columns: 1fr; }
   .kpis { grid-template-columns: 1fr 1fr; grid-row: auto; }
-  .upload-card { grid-template-columns: auto 1fr; }
-  .upload-card .pill { grid-column: 1 / -1; }
 }
 @media (max-width: 1100px) {
   .decision { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
-  .app-header { grid-template-columns: auto 1fr; }
-  .nav { justify-self: end; }
-  .app-header > .pill, .demo-picker { grid-column: 1 / -1; justify-self: stretch; }
-  .demo-picker select { flex: 1; max-width: none; min-width: 0; }
+  .app-header { grid-template-columns: auto 1fr auto; }
+  .nav { justify-self: center; }
   .layout { grid-template-columns: 1fr; }
   .queue { position: static; max-height: none; }
   .search { margin-left: 0; width: 100%; }
