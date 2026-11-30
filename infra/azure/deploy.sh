@@ -37,5 +37,5 @@ az deployment group create \
       basicAuthPassword="$BASIC_AUTH_PASSWORD" \
   --query properties.outputs.url.value --output tsv
 
-echo "Tip: scale-to-zero is on (minReplicas 0) - the first request after idle takes a few seconds."
+echo "Note: one replica per app is always running (minReplicas 1) - no cold start, but it is billed while idle."
 echo "Clean up when done: az group delete --name $RG --yes"

@@ -142,7 +142,7 @@ resource backend 'Microsoft.App/containerApps@2024-03-01' = {
         }
       ]
       // SQLite allows a single writer -> one replica. Move to PostgreSQL to scale out.
-      scale: { minReplicas: 0, maxReplicas: 1 }
+      scale: { minReplicas: 1, maxReplicas: 1 }
     }
   }
 }
@@ -176,7 +176,7 @@ resource frontend 'Microsoft.App/containerApps@2024-03-01' = {
           ]
         }
       ]
-      scale: { minReplicas: 0, maxReplicas: 2 }
+      scale: { minReplicas: 1, maxReplicas: 2 }
     }
   }
 }
