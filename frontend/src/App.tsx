@@ -4,6 +4,7 @@ import { api } from "./api";
 import { AboutPanel } from "./components/AboutPanel";
 import { ClaimDetail } from "./components/ClaimDetail";
 import { ClaimList, ClaimToolbar, type Filter } from "./components/ClaimList";
+import { DemoInfo, DemoPicker } from "./components/DemoPicker";
 import { Icon } from "./components/Icon";
 import { MetricsPanel } from "./components/MetricsPanel";
 import { UploadPanel } from "./components/UploadPanel";
@@ -35,6 +36,7 @@ export default function App() {
   const setSelectedId = (id: string | null) => navigate({ view: "claims", claimId: id });
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
+  const [demoId, setDemoId] = useState("");
 
   return (
     <div className="shell">
@@ -63,9 +65,7 @@ export default function App() {
           </button>
         </nav>
         {view === "claims" ? (
-          <label htmlFor="claim-file" className="pill pill-dark">
-            Nahrať PDF <Icon name="arrow" size={16} />
-          </label>
+          <DemoPicker value={demoId} onChange={setDemoId} onProcessed={setSelectedId} />
         ) : (
           <button className="pill pill-dark" onClick={() => setView("claims")}>
             Späť na udalosti <Icon name="arrow" size={16} />
@@ -80,6 +80,7 @@ export default function App() {
           <MetricsPanel />
         ) : (
           <>
+            <DemoInfo demoId={demoId} />
             <Overview onProcessed={setSelectedId} onFilter={setFilter} />
             <section className="workspace" aria-label="Udalosti">
               <ClaimToolbar filter={filter} onFilter={setFilter} search={search} onSearch={setSearch} />

@@ -1,17 +1,16 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Icon } from "./Icon";
 
 const STEPS = ["Extrakcia", "Overenie", "Klasifikácia", "Smerovanie"];
+const UPLOAD_KEY = ["upload"];
 
-export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void }) {
+/** Upload a claim PDF, refresh the queue and metrics, then open the processed claim. */
+export function useClaimUpload(onProcessed: (id: string) => void) {
   const queryClient = useQueryClient();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
-  const [step, setStep] = useState(0);
-
-  const upload = useMutation({
+  return useMutation({
+    mutationKey: UPLOAD_KEY,
     mutationFn: api.uploadClaim,
     onSuccess: (claim) => {
       queryClient.setQueryData(["claim", claim.id], claim);
@@ -20,16 +19,28 @@ export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void
       onProcessed(claim.id);
     },
   });
+}
+
+/** True while any claim upload is running (upload card or demo picker). */
+export const useUploadBusy = () => useIsMutating({ mutationKey: UPLOAD_KEY }) > 0;
+
+export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [step, setStep] = useState(0);
+  const upload = useClaimUpload(onProcessed);
+  // Any upload (this card or the demo picker in the header) shows its progress here.
+  const busy = useUploadBusy();
 
   // The API answers once at the end; walk the steps so the wait reads as progress.
   useEffect(() => {
-    if (!upload.isPending) {
+    if (!busy) {
       setStep(0);
       return;
     }
     const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1800);
     return () => clearInterval(t);
-  }, [upload.isPending]);
+  }, [busy]);
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
@@ -38,7 +49,7 @@ export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void
 
   return (
     <div
-      className={`upload-card${dragging ? " dragging" : ""}${upload.isPending ? " busy" : ""}`}
+      className={`upload-card${dragging ? " dragging" : ""}${busy ? " busy" : ""}`}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -55,7 +66,7 @@ export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void
       </span>
       <div className="upload-text">
         <h2>Nové hlásenie</h2>
-        {upload.isPending ? (
+        {busy ? (
           <ol className="upload-steps" aria-hidden="true">
             {STEPS.map((s, i) => (
               <li key={s} className={i === step ? "active" : i < step ? "done" : undefined}>
@@ -64,7 +75,7 @@ export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void
             ))}
           </ol>
         ) : (
-          <span>Pretiahnite PDF sem alebo vyberte súbor</span>
+          <span>Pretiahnite vlastné PDF sem alebo vyberte súbor</span>
         )}
       </div>
       <input
@@ -73,19 +84,19 @@ export function UploadPanel({ onProcessed }: { onProcessed: (id: string) => void
         ref={inputRef}
         type="file"
         accept="application/pdf"
-        disabled={upload.isPending}
+        disabled={busy}
         onChange={(e) => {
           handleFiles(e.target.files);
           if (inputRef.current) inputRef.current.value = "";
         }}
       />
       <label htmlFor="claim-file" className="pill pill-blue">
-        {upload.isPending ? "Spracúvam…" : "Vybrať súbor"}
+        {busy ? "Spracúvam…" : "Vybrať súbor"}
       </label>
 
       {/* aria-live announces progress and errors to screen-reader users */}
       <p className="status" aria-live="polite">
-        {upload.isPending && <span className="visually-hidden">Spracúvam dokument: {STEPS[step].toLowerCase()}…</span>}
+        {busy && <span className="visually-hidden">Spracúvam dokument: {STEPS[step].toLowerCase()}…</span>}
         {upload.isError && <span className="error">Chyba: {upload.error.message}</span>}
       </p>
     </div>
